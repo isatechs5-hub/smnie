@@ -5,8 +5,9 @@ import path from 'path';
 import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
-  const mapsKey =
-    process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
+  // Never expose server-only GOOGLE_MAPS_API_KEY to the browser bundle;
+  // only explicitly browser-scoped VITE_GOOGLE_MAPS_API_KEY may be bundled.
+  const mapsKey = process.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
   return {
     define: {

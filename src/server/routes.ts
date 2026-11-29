@@ -90,6 +90,15 @@ const PRIVATE_UPLOAD_DIR =
     ? path.join(os.tmpdir(), 'niem_private_uploads')
     : path.resolve(process.cwd(), 'private_uploads');
 
+function resolveSafePrivateUploadPath(storedName: string): string | null {
+  const baseName = path.basename(String(storedName || '').trim());
+  if (!baseName || baseName === '.' || baseName === '..') return null;
+  const baseDir = path.resolve(PRIVATE_UPLOAD_DIR);
+  const resolved = path.resolve(baseDir, baseName);
+  if (!resolved.startsWith(baseDir + path.sep)) return null;
+  return resolved;
+}
+
 // All application documents/images are uploaded directly into Hostzens.com Storage (niem-media)
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -1626,8 +1635,8 @@ router.get('/certificates/:id/view', async (req: AuthRequest, res: Response) => 
     if (cert.fileDataBase64) {
       return res.send(Buffer.from(cert.fileDataBase64, 'base64'));
     }
-    const safeFilePath = path.join(PRIVATE_UPLOAD_DIR, path.basename(cert.storedName));
-    if (fs.existsSync(safeFilePath)) {
+    const safeFilePath = resolveSafePrivateUploadPath(cert.storedName);
+    if (safeFilePath && fs.existsSync(safeFilePath)) {
       return res.sendFile(safeFilePath);
     }
     return res.status(404).json({ error: 'Certificate file payload is unavailable.' });
@@ -1680,8 +1689,8 @@ router.get('/documents/:id/download', requireStudentOrAdmin, async (req: AuthReq
       }
     }
 
-    const safeFilePath = path.join(PRIVATE_UPLOAD_DIR, path.basename(doc.storedName));
-    if (!fs.existsSync(safeFilePath)) {
+    const safeFilePath = resolveSafePrivateUploadPath(doc.storedName);
+    if (!safeFilePath || !fs.existsSync(safeFilePath)) {
       return res.status(404).json({ error: 'Stored document file is unavailable.' });
     }
 
@@ -3253,8 +3262,8 @@ router.delete('/admin/certificates/:id', requireAdmin, async (req: AuthRequest, 
         console.error('Hostzens Storage cleanup warning:', storageErr);
       }
     } else {
-      const safeFilePath = path.join(PRIVATE_UPLOAD_DIR, path.basename(existing.storedName));
-      if (fs.existsSync(safeFilePath)) {
+      const safeFilePath = resolveSafePrivateUploadPath(existing.storedName);
+      if (safeFilePath && fs.existsSync(safeFilePath)) {
         try {
           fs.unlinkSync(safeFilePath);
         } catch {
@@ -3312,8 +3321,8 @@ router.get('/admin/certificates/:id/file', requireAdmin, async (req: AuthRequest
     if (cert.fileDataBase64) {
       return res.send(Buffer.from(cert.fileDataBase64, 'base64'));
     }
-    const safeFilePath = path.join(PRIVATE_UPLOAD_DIR, path.basename(cert.storedName));
-    if (fs.existsSync(safeFilePath)) {
+    const safeFilePath = resolveSafePrivateUploadPath(cert.storedName);
+    if (safeFilePath && fs.existsSync(safeFilePath)) {
       return res.sendFile(safeFilePath);
     }
     return res.status(404).json({ error: 'Certificate file payload is unavailable.' });

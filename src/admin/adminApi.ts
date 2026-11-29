@@ -1,28 +1,19 @@
-const ADMIN_SESSION_STORAGE_KEY = 'niem_admin_session_token';
 export const ADMIN_SESSION_EXPIRED_EVENT = 'niem-admin-session-expired';
 
+// Keep admin fallback Bearer token strictly in memory (never in localStorage/sessionStorage);
+// HttpOnly Partitioned cookies persist authenticated admin sessions across reloads.
+let adminMemoryToken: string | null = null;
+
 export function getAdminSessionToken(): string | null {
-  try {
-    return window.sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return adminMemoryToken;
 }
 
 export function setAdminSessionToken(token: string | null): void {
-  try {
-    if (token) {
-      window.sessionStorage.setItem(ADMIN_SESSION_STORAGE_KEY, token);
-    } else {
-      window.sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // sessionStorage unavailable
-  }
+  adminMemoryToken = token;
 }
 
 export function clearAdminSessionToken(): void {
-  setAdminSessionToken(null);
+  adminMemoryToken = null;
 }
 
 function notifyAdminSessionExpired(): void {
@@ -50,6 +41,9 @@ export async function adminApiFetch<T>(
 ): Promise<T> {
   const isFormData = options.body instanceof FormData;
   const headers = new Headers(options.headers || {});
+  if (!headers.has('X-Requested-With')) {
+    headers.set('X-Requested-With', 'XMLHttpRequest');
+  }
   if (!isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
@@ -160,6 +154,7 @@ export function adminApiUploadWithProgress<T>(
     const xhr = new XMLHttpRequest();
     xhr.open(options?.method || 'POST', path, true);
     xhr.withCredentials = true;
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
     const token = getAdminSessionToken();
     if (token) {

@@ -793,6 +793,37 @@ FROM (
   ORDER BY "student_id", "created_at" DESC
 ) sc
 WHERE s."id" = sc."student_id" AND COALESCE(s."certificate_file_url", '') = '';
+
+-- Enforce strict Row-Level Security (RLS) on every application table so direct
+-- browser/PostgREST access via anon/authenticated roles is blocked by default;
+-- all legitimate reads and writes flow exclusively through server-side /api/* routes.
+DO $$
+DECLARE
+  tbl text;
+BEGIN
+  FOR tbl IN
+    SELECT tablename
+    FROM pg_tables
+    WHERE schemaname = current_schema()
+  LOOP
+    EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', current_schema(), tbl);
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+      EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM anon', current_schema(), tbl);
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+      EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM authenticated', current_schema(), tbl);
+    END IF;
+    EXECUTE format('REVOKE ALL ON TABLE %I.%I FROM PUBLIC', current_schema(), tbl);
+    EXECUTE format('DROP POLICY IF EXISTS deny_direct_client_access ON %I.%I', current_schema(), tbl);
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+      EXECUTE format(
+        'CREATE POLICY deny_direct_client_access ON %I.%I FOR ALL TO anon, authenticated USING (false) WITH CHECK (false)',
+        current_schema(),
+        tbl
+      );
+    END IF;
+  END LOOP;
+END $$;
 `;
 
 /**

@@ -62,3 +62,17 @@ test('expired or tampered admin tokens are rejected', () => {
   const tampered = `${valid.slice(0, -2)}xx`;
   assert.equal(verifyAdminSessionToken(tampered), null);
 });
+
+test('isTrustedOrigin allows official SMNIE origins and rejects arbitrary third-party origins', async () => {
+  const { isTrustedOrigin } = await import('../server/app');
+  assert.equal(isTrustedOrigin('https://www.smnie.in'), true);
+  assert.equal(isTrustedOrigin('https://smnie.in'), true);
+  assert.equal(isTrustedOrigin('http://localhost:3000'), true);
+  assert.equal(isTrustedOrigin('https://preview.example.com', 'preview.example.com'), true);
+
+  // Arbitrary third-party domains including stranger Vercel/Netlify subdomains must be rejected
+  assert.equal(isTrustedOrigin('https://attacker.com'), false);
+  assert.equal(isTrustedOrigin('https://evil-site.vercel.app'), false);
+  assert.equal(isTrustedOrigin('https://evil-site.netlify.app'), false);
+  assert.equal(isTrustedOrigin('http://www.smnie.in'), false);
+});

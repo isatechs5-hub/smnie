@@ -11,23 +11,29 @@ export const TRUSTED_ORIGINS = new Set<string>([
   'http://127.0.0.1:3000',
 ]);
 
-export function isTrustedOrigin(origin: string | undefined): boolean {
+export function isTrustedOrigin(origin: string | undefined, requestHost?: string): boolean {
   if (!origin) return false;
   if (TRUSTED_ORIGINS.has(origin)) return true;
 
   const configuredAppUrl = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
   if (configuredAppUrl && origin === configuredAppUrl) return true;
 
+  const vercelUrl = (process.env.VERCEL_URL || '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  if (vercelUrl && origin === `https://${vercelUrl}`) return true;
+
   try {
     const parsed = new URL(origin);
     if (
       parsed.protocol === 'https:' &&
-      (parsed.hostname === 'www.smnie.in' ||
-        parsed.hostname === 'smnie.in' ||
-        parsed.hostname.endsWith('.vercel.app') ||
-        parsed.hostname.endsWith('.netlify.app'))
+      (parsed.hostname === 'www.smnie.in' || parsed.hostname === 'smnie.in')
     ) {
       return true;
+    }
+    if (requestHost) {
+      const normalizedHost = requestHost.split(',')[0].trim().toLowerCase();
+      if (normalizedHost && parsed.host.toLowerCase() === normalizedHost) {
+        return true;
+      }
     }
   } catch {
     return false;
@@ -35,6 +41,8 @@ export function isTrustedOrigin(origin: string | undefined): boolean {
 
   return false;
 }
+
+const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 export interface CreateApiAppOptions {
   /**
@@ -50,22 +58,37 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
 
   app.set('trust proxy', 1);
 
-  // Basic security headers + trusted origin CORS for www.smnie.in
+  // Security headers + strict trusted-origin CORS + CSRF Origin enforcement
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
+    const requestHost = String(req.headers['x-forwarded-host'] || req.headers.host || '');
     const origin = req.headers.origin;
-    if (origin && isTrustedOrigin(origin)) {
+    const originTrusted = origin ? isTrustedOrigin(origin, requestHost) : false;
+
+    if (origin && originTrusted) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Credentials', 'true');
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization, X-Requested-With'
+      );
       if (req.method === 'OPTIONS') {
         res.status(204).end();
         return;
       }
+    } else if (origin && req.method === 'OPTIONS') {
+      res.status(403).end();
+      return;
+    }
+
+    // Reject cross-site state-changing API requests coming from untrusted origins
+    if (STATE_CHANGING_METHODS.has(req.method) && origin && !originTrusted) {
+      res.status(403).json({ error: 'Cross-origin request blocked.' });
+      return;
     }
 
     next();

@@ -33,12 +33,18 @@ const ADMIN_SESSION_COOKIE_NAME = 'niem_admin_session';
 const PUBLIC_SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 export const ADMIN_SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
+// Runtime-only cryptographic fallback when SESSION_SECRET is unset (never a hardcoded literal)
+const EPHEMERAL_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
+
 function getPublicSessionSecret(): string {
-  return process.env.SESSION_SECRET || 'niem-institutional-public-session-key-2026';
+  return process.env.SESSION_SECRET || EPHEMERAL_FALLBACK_SECRET;
 }
 
 function getAdminSessionSecret(): string {
-  const base = process.env.ADMIN_SESSION_SECRET || process.env.SESSION_SECRET || 'niem-institutional-admin-key-2026';
+  const base =
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.SESSION_SECRET ||
+    EPHEMERAL_FALLBACK_SECRET;
   return crypto.createHash('sha256').update(`niem-super-admin-scope::${base}`).digest('hex');
 }
 
@@ -111,6 +117,7 @@ export function setSessionCookie(req: Request, res: Response, token: string): vo
     httpOnly: true,
     sameSite: secure ? 'none' : 'lax',
     secure,
+    ...(secure ? { partitioned: true } : {}),
     maxAge: PUBLIC_SESSION_TTL_MS,
     path: '/',
   });
@@ -122,6 +129,7 @@ export function clearSessionCookie(req: Request, res: Response): void {
     path: '/',
     sameSite: secure ? 'none' : 'lax',
     secure,
+    ...(secure ? { partitioned: true } : {}),
   });
 }
 
@@ -216,6 +224,7 @@ export function setAdminSessionCookie(req: Request, res: Response, token: string
     httpOnly: true,
     sameSite: secure ? 'none' : 'lax',
     secure,
+    ...(secure ? { partitioned: true } : {}),
     maxAge: ADMIN_SESSION_TTL_MS,
     path: '/api',
   });
@@ -227,6 +236,7 @@ export function clearAdminSessionCookie(req: Request, res: Response): void {
     path: '/api',
     sameSite: secure ? 'none' : 'lax',
     secure,
+    ...(secure ? { partitioned: true } : {}),
   });
 }
 

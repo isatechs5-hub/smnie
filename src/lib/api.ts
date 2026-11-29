@@ -1,35 +1,17 @@
-const SESSION_STORAGE_KEY = 'niem_session_token';
+// Keep fallback Bearer token strictly in memory (never in localStorage/sessionStorage);
+// HttpOnly Partitioned cookies persist authenticated sessions across reloads.
 let memoryToken: string | null = null;
 
 export function getSessionToken(): string | null {
-  if (memoryToken) return memoryToken;
-  try {
-    const stored = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-    if (stored) {
-      memoryToken = stored;
-      return stored;
-    }
-  } catch {
-    // storage may be unavailable in restricted contexts
-  }
-  return null;
+  return memoryToken;
 }
 
 export function setSessionToken(token: string | null): void {
   memoryToken = token;
-  try {
-    if (token) {
-      window.sessionStorage.setItem(SESSION_STORAGE_KEY, token);
-    } else {
-      window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
-    }
-  } catch {
-    // ignore storage restriction
-  }
 }
 
 export function clearSessionToken(): void {
-  setSessionToken(null);
+  memoryToken = null;
 }
 
 export async function apiFetch<T = unknown>(
@@ -40,6 +22,7 @@ export async function apiFetch<T = unknown>(
   const token = getSessionToken();
 
   const headers: Record<string, string> = {
+    'X-Requested-With': 'XMLHttpRequest',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers as Record<string, string> | undefined),
