@@ -8,7 +8,7 @@ import { HomeStudentVerification } from '../components/HomeStudentVerification';
 import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
-import { NIEM_INSTITUTIONAL_GALLERY, NIEM_MEDIA } from '../lib/media';
+import { NIEM_MEDIA } from '../lib/media';
 import { formatVerificationStatusLabel } from '../utils/validation';
 
 interface CourseSummary {
@@ -534,52 +534,6 @@ export const HomePage: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5.5. Campus & Institutional Gallery */}
-      <section className="py-16 bg-[#F8F9FB] border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-            <div>
-              <p className="text-xs font-semibold tracking-wider text-[#8F6A24] uppercase mb-2">
-                Campus &amp; University Heritage
-              </p>
-              <h2 className="font-serif text-3xl font-semibold text-[#0B2241]">
-                Institutional &amp; Academic Gallery
-              </h2>
-            </div>
-            <Link
-              to="/accreditations"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B2241] hover:text-[#8F6A24] whitespace-nowrap"
-            >
-              <span>View Recognition Records</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {NIEM_INSTITUTIONAL_GALLERY.map((item) => (
-              <figure
-                key={item.src}
-                className="bg-white border border-slate-200 rounded-md overflow-hidden flex flex-col"
-              >
-                <div className="aspect-[3/2] overflow-hidden bg-slate-100">
-                  <AcademicImage
-                    src={item.src}
-                    alt={item.alt}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <figcaption className="p-4 flex-1 flex flex-col justify-between">
-                  <div className="font-serif text-sm font-semibold text-[#0B2241]">
-                    {item.title}
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">{item.caption}</p>
-                </figcaption>
-              </figure>
-            ))}
           </div>
         </div>
       </section>
