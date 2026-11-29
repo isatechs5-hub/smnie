@@ -52,7 +52,7 @@ export const NIEM_CONTACT = {
       id: 'delhi',
       role: 'Head Office',
       city: 'New Delhi',
-      title: 'National Institute of Engineering & Management',
+      title: 'SMNIE — Head Office',
       addressLines: [
         'H-96 Siddharth Building, No. 807 Nehru Place,',
         'New Delhi, 110019.',
@@ -64,7 +64,7 @@ export const NIEM_CONTACT = {
       id: 'mysore',
       role: 'Regional Office',
       city: 'Mysore',
-      title: 'NIEM Regional Office — Mysore',
+      title: 'SMNIE Regional Office — Mysore',
       addressLines: [
         'Ashraya Complex No. 271, Lakshmi Vilas Road,',
         'Mysore – 570024.',
@@ -76,7 +76,7 @@ export const NIEM_CONTACT = {
       id: 'bangalore',
       role: 'Regional Office',
       city: 'Bangalore',
-      title: 'NIEM Regional Office — Bangalore',
+      title: 'SMNIE Regional Office — Bangalore',
       addressLines: [
         '40/1, Sree Venkateshwara Mansion,',
         'Opposite Kamala Nehru College, Bangalore – 560004.',

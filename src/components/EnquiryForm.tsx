@@ -100,7 +100,7 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
             </h4>
             <p className="text-sm text-slate-700">
               Your enquiry regarding <strong>{confirmation.subject}</strong> has been logged with the
-              NIEM Administration Office.
+              SMNIE Administration Office.
             </p>
             <p className="text-sm text-slate-800">
               Reference Code:{' '}

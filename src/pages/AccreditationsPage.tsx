@@ -48,12 +48,12 @@ export const AccreditationsPage: React.FC = () => {
     <>
       <SeoHead
         title="Accreditations & Recognition"
-        description="Transparent institutional recognition, membership references (ISTE Delhi, IGNOU, AIMS, UKAS, ANAB), registration details, and live verification statuses at NIEM."
+        description="Transparent institutional recognition, membership references (ISTE Delhi, IGNOU, AIMS, UKAS, ANAB), registration details, and live verification statuses at SMNIE."
       />
       <PageHeader
         breadcrumb="Accreditations & Recognition"
         title="Accreditations, Memberships & Recognition Disclosures"
-        subtitle="Institutional references supplied in NIEM records, presented with explicit, administrator-maintained verification statuses."
+        subtitle="Institutional references supplied in SMNIE records, presented with explicit, administrator-maintained verification statuses."
       />
 
       <section className="py-14 bg-white">

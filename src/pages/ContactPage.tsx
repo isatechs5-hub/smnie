@@ -21,11 +21,11 @@ export const ContactPage: React.FC = () => {
     <>
       <SeoHead
         title="Contact Us"
-        description="Contact National Institute of Engineering & Management (NIEM) — Head Office in Nehru Place New Delhi, Regional Offices in Mysore and Bangalore, email desks, and interactive map."
+        description="Contact SMNIE — Head Office in Nehru Place New Delhi, Regional Offices in Mysore and Bangalore, email desks, and interactive map."
       />
       <PageHeader
         breadcrumb="Contact Us"
-        title="Contact NIEM Offices & Departmental Desks"
+        title="Contact SMNIE Offices & Departmental Desks"
         subtitle="Reach our Head Office in New Delhi or Regional Offices in Mysore and Bangalore for admissions, examinations, and student verification."
       />
 
@@ -161,7 +161,7 @@ export const ContactPage: React.FC = () => {
               Send Us a Message
             </h2>
             <p className="text-sm text-slate-600 mb-6">
-              Select the relevant department below. Every submission is recorded in the NIEM
+              Select the relevant department below. Every submission is recorded in the SMNIE
               administrative database with an immediate reference code.
             </p>
             <EnquiryForm defaultType="general" />

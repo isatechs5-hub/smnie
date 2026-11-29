@@ -39,7 +39,7 @@ export const PlacementsPage: React.FC = () => {
     <>
       <SeoHead
         title="Placement Assistance"
-        description="NIEM Placement Assistance & Career Guidance: career counselling, industry-oriented training, interview preparation, and professional communication skills development."
+        description="SMNIE Placement Assistance & Career Guidance: career counselling, industry-oriented training, interview preparation, and professional communication skills development."
       />
       <PageHeader
         breadcrumb="Placement Assistance"
@@ -57,9 +57,9 @@ export const PlacementsPage: React.FC = () => {
               Preparing Graduates for Real Workplace Expectations
             </h2>
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-              NIEM provides structured placement assistance and professional development support to
+              SMNIE provides structured placement assistance and professional development support to
               enrolled learners. Employment outcomes depend on each candidate&apos;s academic effort,
-              prior technical skills, and market demand; accordingly, NIEM does not publish
+              prior technical skills, and market demand; accordingly, SMNIE does not publish
               guaranteed employment promises or unverified placement percentages.
             </p>
             <p className="text-sm text-slate-600 leading-relaxed">
@@ -88,7 +88,7 @@ export const PlacementsPage: React.FC = () => {
             <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200">
               <AcademicImage
                 src={NIEM_MEDIA.classroomPrimary}
-                alt="NIEM Institute classroom and professional training environment"
+                alt="SMNIE classroom and professional training environment"
               />
             </div>
           </div>

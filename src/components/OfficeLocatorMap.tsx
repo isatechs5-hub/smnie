@@ -69,7 +69,7 @@ export const OfficeLocatorMap: React.FC = () => {
     <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
       {/* Interactive Office Switcher Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-50 border-b border-slate-200">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Select NIEM office location">
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Select SMNIE office location">
           {offices.map((office) => (
             <button
               key={office.id}
@@ -109,13 +109,13 @@ export const OfficeLocatorMap: React.FC = () => {
       >
         {loading ? (
           <div className="h-full w-full flex items-center justify-center text-sm text-slate-500">
-            Loading NIEM office locations...
+            Loading SMNIE office locations...
           </div>
         ) : !apiKey ? (
           <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center">
             <MapPin className="w-8 h-8 text-[#0B2241] mb-3" aria-hidden="true" />
             <p className="font-serif text-lg font-semibold text-[#0B2241] mb-1">
-              {selectedOffice?.label || 'NIEM Head Office'}
+              {selectedOffice?.label || 'SMNIE Head Office'}
             </p>
             <p className="text-sm text-slate-600 max-w-md mb-4">
               {selectedOffice?.shortAddress ||

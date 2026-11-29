@@ -148,7 +148,7 @@ export const StudentVerificationForm: React.FC<StudentVerificationFormProps> = (
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
               Enter a Student ID (Enrollment Number) or Certificate Number to verify enrollment
-              details and preview official NIEM certificate images.
+              details and preview official SMNIE certificate images.
             </p>
           </div>
 
@@ -203,7 +203,7 @@ export const StudentVerificationForm: React.FC<StudentVerificationFormProps> = (
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                 <span>
-                  Secured lookup directly connected to the official NIEM Hostzens database.
+                  Secured lookup directly connected to the official SMNIE database.
                 </span>
                 {showResultsLink && (
                   <Link
@@ -400,7 +400,7 @@ export const StudentVerificationForm: React.FC<StudentVerificationFormProps> = (
                       ) : (
                         <img
                           src={activeCert.viewUrl}
-                          alt={`Official NIEM Certificate for ${result.student.fullName} (${activeCert.certificateNumber})`}
+                          alt={`Official SMNIE Certificate for ${result.student.fullName} (${activeCert.certificateNumber})`}
                           data-testid="home-certificate-preview-img"
                           onError={() => setImageLoadFailed(true)}
                           className="max-w-full max-h-[460px] object-contain bg-white border-4 border-white rounded shadow-md ring-1 ring-slate-200"

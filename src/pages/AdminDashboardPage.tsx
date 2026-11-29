@@ -148,7 +148,7 @@ export const AdminDashboardPage: React.FC = () => {
     <>
       <SeoHead
         title="Administration Dashboard"
-        description="NIEM isolated administration dashboard for applications, courses, students, results, certificates, and institutional content."
+        description="SMNIE isolated administration dashboard for applications, courses, students, results, certificates, and institutional content."
       />
 
       <div className="min-h-screen bg-[#F8F9FB] flex flex-col lg:flex-row">
@@ -158,12 +158,12 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <img
                 src={NIEM_MEDIA.logo}
-                alt="National Institute of Engineering official emblem"
+                alt="SMNIE official emblem"
                 className="w-9 h-9 rounded bg-white p-0.5 object-contain border border-[#B68B3A]/40 shrink-0"
               />
               <div>
                 <span className="font-serif font-bold text-white block leading-tight">
-                  NIEM Admin
+                  SMNIE Admin
                 </span>
                 <span className="text-[10px] uppercase tracking-widest text-[#CFA756]">
                   {admin?.roleCode || 'SUPER_ADMIN'}
@@ -224,7 +224,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="flex-1 flex flex-col min-w-0">
           <header className="bg-white border-b border-slate-200 px-6 h-16 flex items-center justify-between gap-4">
             <div className="text-sm font-semibold text-[#0B2241]">
-              NIEM Administration /{' '}
+              SMNIE Administration /{' '}
               <span className="text-[#8F6A24]">
                 {navItems.find((n) => n.id === tab)?.label}
               </span>

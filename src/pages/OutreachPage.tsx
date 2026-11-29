@@ -43,7 +43,7 @@ export const OutreachPage: React.FC = () => {
     <>
       <SeoHead
         title="International Outreach & Safety Training"
-        description="Explore NIEM International Outreach occupational safety training enquiries covering Construction Safety, General Industry Safety, Forklift & Heavy Equipment, and Confined Space Safety."
+        description="Explore SMNIE International Outreach occupational safety training enquiries covering Construction Safety, General Industry Safety, Forklift & Heavy Equipment, and Confined Space Safety."
       />
       <PageHeader
         breadcrumb="International Outreach"
@@ -60,7 +60,7 @@ export const OutreachPage: React.FC = () => {
               <p className="font-semibold">Provider Authorization &amp; Certification Notice</p>
               <p className="leading-relaxed">
                 OSHA Outreach Training references on this page represent institutional safety
-                training enquiries and orientation curricula. NIEM does not claim official U.S.
+                training enquiries and orientation curricula. SMNIE does not claim official U.S.
                 Department of Labor / OSHA authorized provider status or DOL card issuance unless
                 specifically verified in writing with current authorized training partner
                 documentation prior to enrolment.
@@ -100,7 +100,7 @@ export const OutreachPage: React.FC = () => {
               <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200">
                 <AcademicImage
                   src={NIEM_MEDIA.lectureHall}
-                  alt="NIEM Institute lecture hall and online safety training presentation room"
+                  alt="SMNIE lecture hall and online safety training presentation room"
                 />
               </div>
             </div>

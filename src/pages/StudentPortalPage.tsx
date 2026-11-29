@@ -120,11 +120,11 @@ export const StudentPortalPage: React.FC = () => {
     <>
       <SeoHead
         title="Student Portal"
-        description="Secure NIEM Student Portal for accessing personal profiles, online admission statuses, authorized examination results, and private document downloads."
+        description="Secure SMNIE Student Portal for accessing personal profiles, online admission statuses, authorized examination results, and private document downloads."
       />
       <PageHeader
         breadcrumb="Student Portal"
-        title="NIEM Student Portal"
+        title="SMNIE Student Portal"
         subtitle="Secure access to your academic profile, online admission applications, published results, and uploaded documents."
       />
 

@@ -10,12 +10,12 @@ export const ExaminationsPage: React.FC = () => {
     <>
       <SeoHead
         title="Examination Procedure"
-        description="Official overview of NIEM examination arrangements including examination at home, open-book examination, study centre sittings, re-examination policies, and Exam@smnie.in enquiries."
+        description="Official overview of SMNIE examination arrangements including examination at home, open-book examination, study centre sittings, re-examination policies, and Exam@smnie.in enquiries."
       />
       <PageHeader
         breadcrumb="Examination Procedure"
         title="Examination Procedure & Evaluation Guidelines"
-        subtitle="Clear information regarding examination modes referenced in NIEM institutional documentation, subject to official confirmation for each academic session."
+        subtitle="Clear information regarding examination modes referenced in SMNIE institutional documentation, subject to official confirmation for each academic session."
       />
 
       <section className="py-14 bg-white border-b border-slate-200">
@@ -42,7 +42,7 @@ export const ExaminationsPage: React.FC = () => {
               Structured Academic Assessment
             </h2>
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-              NIEM conducts structured academic evaluations to measure conceptual mastery and
+              SMNIE conducts structured academic evaluations to measure conceptual mastery and
               practical engineering or management application. Depending on programme structure and
               official Examination Controller directives, the following evaluation formats are
               referenced in institutional documentation.

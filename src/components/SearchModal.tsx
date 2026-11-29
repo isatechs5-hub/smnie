@@ -72,7 +72,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Search NIEM programmes, notices, and pages"
+      aria-label="Search SMNIE programmes, notices, and pages"
       className="fixed inset-0 z-50 flex items-start justify-center bg-[#061529]/60 backdrop-blur-[2px] p-4 pt-16 sm:pt-24"
       onClick={onClose}
     >
@@ -83,7 +83,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
         <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200">
           <Search className="w-5 h-5 text-slate-500 shrink-0" aria-hidden="true" />
           <label htmlFor="global-search-input" className="sr-only">
-            Search NIEM courses, announcements, and pages
+            Search SMNIE courses, announcements, and pages
           </label>
           <input
             ref={inputRef}

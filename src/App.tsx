@@ -64,7 +64,7 @@ const NotFoundPage: React.FC = () => (
       to="/"
       className="inline-flex px-5 py-2.5 text-sm font-semibold text-white bg-[#0B2241] rounded"
     >
-      Return to NIEM Home
+      Return to SMNIE Home
     </Link>
   </div>
 );

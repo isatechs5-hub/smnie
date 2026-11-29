@@ -41,7 +41,7 @@ async function runSeed(): Promise<void> {
   const roleSeeds = [
     { name: 'admin', description: 'Institutional Administrator with full governance access' },
     { name: 'staff', description: 'Academic & Admissions Coordinator' },
-    { name: 'student', description: 'Enrolled or Prospective NIEM Student' },
+    { name: 'student', description: 'Enrolled or Prospective SMNIE Student' },
   ];
 
   for (const r of roleSeeds) {
@@ -363,7 +363,7 @@ async function runSeed(): Promise<void> {
       shortTitle: 'Institutional Establishment & Registration',
       category: 'Institutional Registration',
       description:
-        'National Institute of Engineering & Management (NIEM) references establishment in 1994 in the supplied institutional record, operating from its Head Office at Nehru Place, New Delhi with regional offices in Mysore and Bangalore.',
+        'SMNIE references establishment in 1994 in the supplied institutional record, operating from its Head Office at Nehru Place, New Delhi with regional offices in Mysore and Bangalore.',
       verificationStatus: 'pending_verification',
       verificationNote:
         'Supplied institutional historical record. Official statutory registration certificates and governing body filings should be reviewed directly with the Admissions Office before relying on any credential.',
@@ -402,7 +402,7 @@ async function runSeed(): Promise<void> {
         'Institutional records reference membership with the Association of Indian Management Schools (AIMS) for management education dialogue and networking.',
       verificationStatus: 'pending_verification',
       verificationNote:
-        'Association membership does not constitute statutory degree accreditation. Active membership documentation can be updated and verified through the NIEM Administration Dashboard.',
+        'Association membership does not constitute statutory degree accreditation. Active membership documentation can be updated and verified through the SMNIE Administration Dashboard.',
       sortOrder: 4,
     },
     {
@@ -445,7 +445,7 @@ async function runSeed(): Promise<void> {
       title: 'Online Admission Enquiries Open for 2026 Academic Intake',
       category: 'Admissions',
       summary:
-        'Prospective students may submit online admission applications and supporting academic documents through the NIEM Admissions Portal.',
+        'Prospective students may submit online admission applications and supporting academic documents through the SMNIE Admissions Portal.',
       content:
         'The Admissions Office at Nehru Place, New Delhi, along with our Mysore and Bangalore Regional Offices, is accepting online admission enquiries for Engineering, Management, Diploma, and Certificate programmes. Applicants receive an immediate tracking reference number upon submission.',
       publishedDate: '2026-10-15',
@@ -630,7 +630,7 @@ async function runSeed(): Promise<void> {
         city: 'New Delhi',
         message: 'Applying for lateral academic progression after completing Diploma coursework.',
         status: 'under_review',
-        internalNotes: 'Verified prior NIEM enrollment; awaiting academic review.',
+        internalNotes: 'Verified prior SMNIE enrollment; awaiting academic review.',
       },
       {
         referenceNumber: 'NIEM-APP-2026-8831CD',
@@ -692,24 +692,24 @@ async function runSeed(): Promise<void> {
       key: 'hero_subtitle',
       label: 'Homepage Supporting Description',
       value:
-        'Established in 1994, the National Institute of Engineering & Management (NIEM) delivers structured engineering, management, diploma, and occupational safety programmes designed for learners and working professionals across India.',
+        'Established in 1994, SMNIE delivers structured engineering, management, diploma, and occupational safety programmes designed for learners and working professionals across India.',
     },
     {
       key: 'institute_intro',
       label: 'Institute Introduction',
       value:
-        'Founded in 1994 with its Head Office in New Delhi and Regional Offices in Mysore and Bangalore, the National Institute of Engineering & Management (NIEM) bridges practical industry knowledge with structured academic study. Our programmes support aspiring technicians, engineers, and managers seeking disciplined, accessible education.',
+        'Founded in 1994 with its Head Office in New Delhi and Regional Offices in Mysore and Bangalore, SMNIE bridges practical industry knowledge with structured academic study. Our programmes support aspiring technicians, engineers, and managers seeking disciplined, accessible education.',
     },
     {
       key: 'director_name',
       label: 'Director Name & Title',
-      value: 'Office of the Director — National Institute of Engineering & Management',
+      value: 'Office of the Director — SMNIE',
     },
     {
       key: 'director_message',
       label: "Director's Message",
       value:
-        'Since our founding in 1994, the National Institute of Engineering & Management has been guided by a straightforward commitment: quality technical and management education must remain practical, transparent, and accessible to determined learners. Whether you are advancing an engineering career, developing management leadership, or strengthening workplace safety competence, our faculty and regional centres stand ready to support your academic progress with clarity and integrity.',
+        'Since our founding in 1994, SMNIE has been guided by a straightforward commitment: quality technical and management education must remain practical, transparent, and accessible to determined learners. Whether you are advancing an engineering career, developing management leadership, or strengthening workplace safety competence, our faculty and regional centres stand ready to support your academic progress with clarity and integrity.',
     },
     {
       key: 'contact_phone_primary',

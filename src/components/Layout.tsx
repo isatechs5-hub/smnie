@@ -92,15 +92,15 @@ export const Layout: React.FC = () => {
           <Link
             to="/"
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
-            aria-label="National Institute of Engineering and Management Home"
+            aria-label="SMNIE Home"
           >
             <img
               src={NIEM_MEDIA.logo}
-              alt="National Institute of Engineering official emblem"
+              alt="SMNIE official emblem"
               className="w-10 h-10 rounded bg-white p-0.5 object-contain border border-slate-200 shrink-0"
             />
             <span className="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#0B2241]">
-              NIEM
+              SMNIE
             </span>
           </Link>
 
@@ -168,7 +168,7 @@ export const Layout: React.FC = () => {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search NIEM"
+              aria-label="Search SMNIE"
               className="p-2 text-slate-600 hover:text-[#0B2241] rounded hover:bg-slate-100 transition-colors"
             >
               <Search className="w-5 h-5" />
@@ -237,14 +237,14 @@ export const Layout: React.FC = () => {
               <div className="flex items-center gap-3 mb-4">
                 <img
                   src={NIEM_MEDIA.logo}
-                  alt="National Institute of Engineering official emblem"
+                  alt="SMNIE official emblem"
                   className="w-11 h-11 rounded bg-white p-0.5 object-contain border border-[#B68B3A]/50 shrink-0"
                 />
-                <span className="font-serif text-lg font-bold text-white">NIEM</span>
+                <span className="font-serif text-lg font-bold text-white">SMNIE</span>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed mb-4">
-                National Institute of Engineering &amp; Management — Established in 1994. Advancing
-                structured technical, management, and occupational safety education.
+                SMNIE — Established in 1994. Advancing structured technical, management, and
+                occupational safety education.
               </p>
               <p className="text-xs text-slate-400">
                 Official Website:{' '}
@@ -373,8 +373,7 @@ export const Layout: React.FC = () => {
 
           <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
             <p>
-              © {new Date().getFullYear()} National Institute of Engineering &amp; Management
-              (NIEM). All rights reserved.
+              © {new Date().getFullYear()} SMNIE. All rights reserved.
             </p>
             <p>
               Regional Offices: Mysore (570024) · Bangalore (560004)

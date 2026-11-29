@@ -133,7 +133,7 @@ export const ResultsPage: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `NIEM-Result-${enrNum.trim().toUpperCase()}-${resultId}.txt`;
+      a.download = `SMNIE-Result-${enrNum.trim().toUpperCase()}-${resultId}.txt`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -178,7 +178,7 @@ export const ResultsPage: React.FC = () => {
     <>
       <SeoHead
         title="Results & Student Verification"
-        description="Secure NIEM examination result retrieval and privacy-protected student credential verification portal."
+        description="Secure SMNIE examination result retrieval and privacy-protected student credential verification portal."
       />
       <PageHeader
         breadcrumb="Results & Verification"
@@ -241,7 +241,7 @@ export const ResultsPage: React.FC = () => {
                   Retrieve Published Examination Results
                 </h2>
                 <p className="text-sm text-slate-600 mb-6">
-                  Enter your official NIEM Enrollment Number and Date of Birth exactly as recorded
+                  Enter your official SMNIE Enrollment Number and Date of Birth exactly as recorded
                   with the Examination Office.
                 </p>
 

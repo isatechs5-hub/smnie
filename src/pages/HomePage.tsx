@@ -65,22 +65,22 @@ export const HomePage: React.FC = () => {
     siteSettings.hero_headline || 'Shape Your Future With Quality Education.';
   const heroSubtitle =
     siteSettings.hero_subtitle ||
-    'Established in 1994, the National Institute of Engineering & Management (NIEM) delivers structured engineering, management, diploma, and occupational safety programmes designed for learners and working professionals across India.';
+    'Established in 1994, SMNIE delivers structured engineering, management, diploma, and occupational safety programmes designed for learners and working professionals across India.';
   const instituteIntro =
     siteSettings.institute_intro ||
-    'Founded in 1994 with its Head Office in New Delhi and Regional Offices in Mysore and Bangalore, the National Institute of Engineering & Management (NIEM) bridges practical industry knowledge with structured academic study.';
+    'Founded in 1994 with its Head Office in New Delhi and Regional Offices in Mysore and Bangalore, SMNIE bridges practical industry knowledge with structured academic study.';
   const directorMessage =
     siteSettings.director_message ||
-    'Since our founding in 1994, the National Institute of Engineering & Management has been guided by a straightforward commitment: quality technical and management education must remain practical, transparent, and accessible to determined learners.';
+    'Since our founding in 1994, SMNIE has been guided by a straightforward commitment: quality technical and management education must remain practical, transparent, and accessible to determined learners.';
   const directorName =
     siteSettings.director_name ||
-    'Office of the Director — National Institute of Engineering & Management';
+    'Office of the Director — SMNIE';
 
   return (
     <>
       <SeoHead
         title="Home"
-        description="National Institute of Engineering & Management (NIEM), established in 1994. Explore academic programmes in engineering, management, diplomas, and international safety training."
+        description="SMNIE, established in 1994. Explore academic programmes in engineering, management, diplomas, and international safety training."
       />
 
       {/* 1. Hero Section */}
@@ -94,7 +94,7 @@ export const HomePage: React.FC = () => {
               className="lg:col-span-6 flex flex-col justify-center"
             >
               <p className="text-xs font-medium tracking-wider text-[#CFA756] uppercase mb-4">
-                National Institute of Engineering &amp; Management · Established 1994
+                SMNIE · Established 1994
               </p>
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.12] tracking-tight text-white">
                 {heroHeadline}
@@ -128,13 +128,13 @@ export const HomePage: React.FC = () => {
               <div className="relative rounded-md overflow-hidden border border-white/15 bg-white">
                 <AcademicImage
                   src={NIEM_MEDIA.campusHero}
-                  alt="National Institute of Engineering and Management (NIEM Institute) campus building"
+                  alt="SMNIE campus building"
                   priority
                   className="w-full aspect-[3/1] object-cover object-[35%_center]"
                 />
                 <div className="bg-[#081A33] px-4 py-2.5 border-t border-white/10 flex items-center justify-between gap-3">
                   <p className="text-xs text-slate-200 font-medium">
-                    NIEM Institute · Nehru Place, New Delhi · Mysore &amp; Bangalore
+                    SMNIE · Nehru Place, New Delhi · Mysore &amp; Bangalore
                   </p>
                   <span className="text-[11px] font-mono text-[#CFA756] shrink-0">Est. 1994</span>
                 </div>
@@ -143,7 +143,7 @@ export const HomePage: React.FC = () => {
                 <div className="relative aspect-[3/2] rounded-md overflow-hidden border border-white/15 bg-[#0B2241]">
                   <AcademicImage
                     src={NIEM_MEDIA.classroomPrimary}
-                    alt="NIEM Institute classroom learning environment"
+                    alt="SMNIE classroom learning environment"
                     priority
                     className="w-full h-full object-cover"
                   />
@@ -154,7 +154,7 @@ export const HomePage: React.FC = () => {
                 <div className="relative aspect-[3/2] rounded-md overflow-hidden border border-white/15 bg-[#0B2241]">
                   <AcademicImage
                     src={NIEM_MEDIA.lectureHall}
-                    alt="NIEM Institute lecture hall with projector and seating"
+                    alt="SMNIE lecture hall with projector and seating"
                     priority
                     className="w-full h-full object-cover"
                   />
@@ -246,7 +246,7 @@ export const HomePage: React.FC = () => {
               <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200 bg-slate-50">
                 <AcademicImage
                   src={NIEM_MEDIA.classroomPrimary}
-                  alt="Structured classroom with desks and instructional boards at NIEM"
+                  alt="Structured classroom with desks and instructional boards at SMNIE"
                 />
               </div>
               <figcaption className="text-xs text-slate-500 font-serif italic">
@@ -332,15 +332,15 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 4. Why Choose NIEM + Admission Process Overview */}
+      {/* 4. Why Choose SMNIE + Admission Process Overview */}
       <section className="py-16 lg:py-24 bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-14">
-          {/* Why Choose NIEM */}
+          {/* Why Choose SMNIE */}
           <div className="lg:col-span-6">
             <p className="text-xs font-semibold tracking-wider text-[#8F6A24] uppercase mb-2">
               Institutional Approach
             </p>
-            <h2 className="font-serif text-3xl font-semibold text-[#0B2241]">Why Choose NIEM</h2>
+            <h2 className="font-serif text-3xl font-semibold text-[#0B2241]">Why Choose SMNIE</h2>
             <p className="mt-3 text-sm text-slate-600 leading-relaxed">
               Structured academic delivery focused on clarity, working-learner flexibility, and
               verifiable administrative support.
@@ -463,7 +463,7 @@ export const HomePage: React.FC = () => {
                 Placement Assistance &amp; Career Guidance
               </h2>
               <p className="mt-4 text-sm text-slate-200 leading-relaxed">
-                NIEM supports enrolled learners with structured career counselling, technical
+                SMNIE supports enrolled learners with structured career counselling, technical
                 interview preparation, resume reviews, and workplace communication training. We do
                 not publish fabricated placement guarantees or unverified employment percentages.
               </p>
@@ -545,7 +545,7 @@ export const HomePage: React.FC = () => {
             <div className="bg-[#F8F9FB] border border-slate-200 rounded-md p-5 flex items-center gap-4">
               <img
                 src={NIEM_MEDIA.logo}
-                alt="National Institute of Engineering official emblem"
+                alt="SMNIE official emblem"
                 className="w-20 h-20 rounded bg-white p-1 object-contain border border-slate-200 shrink-0"
               />
               <div>
@@ -553,7 +553,7 @@ export const HomePage: React.FC = () => {
                   Official Crest · Est. 1994
                 </p>
                 <p className="font-serif text-lg font-semibold text-[#0B2241] leading-snug mt-0.5">
-                  National Institute of Engineering &amp; Management
+                  SMNIE
                 </p>
                 <p className="text-xs text-slate-600 mt-0.5 italic font-serif">
                   &ldquo;Knowledge is Future&rdquo;
@@ -603,7 +603,7 @@ export const HomePage: React.FC = () => {
             </blockquote>
             <p className="mt-5 text-sm font-semibold text-[#0B2241]">{directorName}</p>
             <p className="text-xs text-slate-500 mt-1">
-              National Institute of Engineering &amp; Management · Nehru Place, New Delhi
+              SMNIE · Nehru Place, New Delhi
             </p>
           </div>
         </div>

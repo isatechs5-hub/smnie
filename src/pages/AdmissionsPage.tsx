@@ -180,7 +180,7 @@ export const AdmissionsPage: React.FC = () => {
     <>
       <SeoHead
         title="Admission Process & Online Application"
-        description="Learn about NIEM admission stages, required documents, submit an online admission application with optional document upload, and track your application status."
+        description="Learn about SMNIE admission stages, required documents, submit an online admission application with optional document upload, and track your application status."
       />
       <PageHeader
         breadcrumb="Admissions"
@@ -216,12 +216,12 @@ export const AdmissionsPage: React.FC = () => {
                 {
                   num: '03.',
                   title: 'Administrative Verification & Tracking',
-                  desc: 'Upon submission, NIEM generates a unique Application Reference Number and notifies the Admissions Desk. Applicants can track review progress at any time.',
+                  desc: 'Upon submission, SMNIE generates a unique Application Reference Number and notifies the Admissions Desk. Applicants can track review progress at any time.',
                 },
                 {
                   num: '04.',
                   title: 'Admission Confirmation & Enrolment',
-                  desc: 'Once approved and formal enrolment requirements are satisfied, students receive an official NIEM Enrollment Number, study-centre details, and Student Portal credentials.',
+                  desc: 'Once approved and formal enrolment requirements are satisfied, students receive an official SMNIE Enrollment Number, study-centre details, and Student Portal credentials.',
                 },
               ].map((st) => (
                 <li key={st.num} className="py-4 grid grid-cols-12 gap-4">
@@ -303,7 +303,7 @@ export const AdmissionsPage: React.FC = () => {
             </h2>
             <p className="text-sm text-slate-600 mb-6">
               Complete every required field accurately. Submitted records are stored securely in the
-              NIEM database with an instant reference number.
+              SMNIE database with an instant reference number.
             </p>
 
             {submittedApp ? (
@@ -546,7 +546,7 @@ export const AdmissionsPage: React.FC = () => {
               Track Application Status
             </h2>
             <p className="text-sm text-slate-600 mb-6">
-              Enter your unique NIEM Application Reference Number and applicant email address to
+              Enter your unique SMNIE Application Reference Number and applicant email address to
               check review progress.
             </p>
 

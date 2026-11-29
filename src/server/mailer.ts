@@ -39,7 +39,7 @@ export async function dispatchNotification(input: NotificationDispatchInput): Pr
     if (transporter) {
       try {
         await transporter.sendMail({
-          from: process.env.SMTP_FROM || 'NIEM Admissions <info@smnie.in>',
+          from: process.env.SMTP_FROM || 'SMNIE Admissions <info@smnie.in>',
           to: input.recipientEmail,
           subject: input.title,
           text: input.body,

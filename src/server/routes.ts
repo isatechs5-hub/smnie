@@ -770,7 +770,7 @@ router.get('/search', async (req: Request, res: Response) => {
       .limit(6);
 
     const staticPages = [
-      { title: 'About NIEM (Est. 1994)', path: '/about', keywords: 'about history mission vision 1994 director philosophy' },
+      { title: 'About SMNIE (Est. 1994)', path: '/about', keywords: 'smnie about history mission vision 1994 director philosophy' },
       { title: 'Accreditations & Recognition', path: '/accreditations', keywords: 'iste ignou aims ukas anab accreditation recognition registration' },
       { title: 'Admission Process & Online Application', path: '/admissions', keywords: 'admission apply eligibility documents enrolment track status' },
       { title: 'Examination Procedure', path: '/examinations', keywords: 'exam examination home open-book study centre re-examination' },
@@ -907,8 +907,8 @@ router.post(
         dispatchNotification({
           recipientEmail: created.email,
           recipientRole: 'student',
-          title: `NIEM Admission Application Received — ${created.referenceNumber}`,
-          body: `Dear ${created.fullName},\n\nYour online admission application for ${created.courseName} has been received.\nReference Number: ${created.referenceNumber}\nCurrent Status: Pending Review\n\nYou may track your application status anytime on the NIEM Admissions page.`,
+          title: `SMNIE Admission Application Received — ${created.referenceNumber}`,
+          body: `Dear ${created.fullName},\n\nYour online admission application for ${created.courseName} has been received.\nReference Number: ${created.referenceNumber}\nCurrent Status: Pending Review\n\nYou may track your application status anytime on the SMNIE Admissions page.`,
           relatedEntity: 'application',
           relatedId: created.referenceNumber,
           sendEmail: true,
@@ -1024,8 +1024,8 @@ router.post('/enquiries', publicWriteLimiter, async (req: Request, res: Response
       dispatchNotification({
         recipientEmail: created.email,
         recipientRole: 'student',
-        title: `NIEM Enquiry Confirmation — ${created.referenceCode}`,
-        body: `Dear ${created.fullName},\n\nThank you for contacting the National Institute of Engineering & Management.\nReference Code: ${created.referenceCode}\nSubject: ${created.subject}\n\nOur team will respond to your enquiry shortly.`,
+        title: `SMNIE Enquiry Confirmation — ${created.referenceCode}`,
+        body: `Dear ${created.fullName},\n\nThank you for contacting SMNIE.\nReference Code: ${created.referenceCode}\nSubject: ${created.subject}\n\nOur team will respond to your enquiry shortly.`,
         relatedEntity: 'enquiry',
         relatedId: created.referenceCode,
         sendEmail: true,
@@ -1180,7 +1180,7 @@ router.post('/results/:id/download', publicWriteLimiter, async (req: Request, re
     }
 
     const textDoc = [
-      'NATIONAL INSTITUTE OF ENGINEERING & MANAGEMENT (NIEM)',
+      'SMNIE',
       'Head Office: H-96 Siddharth Building, No. 807 Nehru Place, New Delhi - 110019',
       'Website: www.smnie.in | Examination Desk: Exam@smnie.in',
       '------------------------------------------------------------------------',
@@ -1203,7 +1203,7 @@ router.post('/results/:id/download', publicWriteLimiter, async (req: Request, re
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="NIEM-Result-${row.student.enrollmentNumber}-${row.result.id}.txt"`
+      `attachment; filename="SMNIE-Result-${row.student.enrollmentNumber}-${row.result.id}.txt"`
     );
     return res.send(textDoc);
   } catch (err) {
@@ -1442,7 +1442,7 @@ async function handleStudentVerificationLookup(req: Request, res: Response) {
       certificates: verifiedCerts.map(formatPublicCertificateSummary),
       message:
         verifiedCerts.length > 0
-          ? 'Official student record and verified NIEM certificate retrieved from the Hostzens institutional database.'
+          ? 'Official student record and verified SMNIE certificate retrieved from the institutional database.'
           : 'Student enrollment record is verified. No public official certificate has been uploaded for this Student ID yet.',
     });
   } catch (err) {
@@ -1888,8 +1888,8 @@ router.patch('/admin/applications/:id', requireAdmin, async (req: AuthRequest, r
     await dispatchNotification({
       recipientEmail: updated.email,
       recipientRole: 'student',
-      title: `NIEM Application Status Update — ${updated.referenceNumber}`,
-      body: `Dear ${updated.fullName},\n\nYour admission application (${updated.referenceNumber}) for ${updated.courseName} has been updated to: ${status.replace('_', ' ').toUpperCase()}.\n\nNational Institute of Engineering & Management`,
+      title: `SMNIE Application Status Update — ${updated.referenceNumber}`,
+      body: `Dear ${updated.fullName},\n\nYour admission application (${updated.referenceNumber}) for ${updated.courseName} has been updated to: ${status.replace('_', ' ').toUpperCase()}.\n\nSMNIE`,
       relatedEntity: 'application',
       relatedId: updated.referenceNumber,
       sendEmail: true,

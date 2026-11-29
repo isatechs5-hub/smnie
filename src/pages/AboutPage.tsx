@@ -14,12 +14,12 @@ export const AboutPage: React.FC = () => {
     <>
       <SeoHead
         title="About Us"
-        description="Learn about the National Institute of Engineering & Management (NIEM), established in 1994, our mission, vision, academic approach, and institutional objectives."
+        description="Learn about SMNIE, established in 1994, our mission, vision, academic approach, and institutional objectives."
       />
       <PageHeader
         breadcrumb="About Us"
-        title="About the National Institute of Engineering & Management"
-        subtitle="Established in 1994, NIEM is dedicated to structured engineering, management, and professional education supported by offices in New Delhi, Mysore, and Bangalore."
+        title="About SMNIE"
+        subtitle="Established in 1994, SMNIE is dedicated to structured engineering, management, and professional education supported by offices in New Delhi, Mysore, and Bangalore."
       />
 
       {/* Introduction & History */}
@@ -34,18 +34,18 @@ export const AboutPage: React.FC = () => {
             </h2>
             <p className="text-base">
               {siteSettings.institute_intro ||
-                'Established in 1994 as documented in institutional records, the National Institute of Engineering & Management (NIEM) operates from its Head Office at Nehru Place, New Delhi, alongside Regional Offices in Mysore and Bangalore.'}
+                'Established in 1994 as documented in institutional records, SMNIE operates from its Head Office at Nehru Place, New Delhi, alongside Regional Offices in Mysore and Bangalore.'}
             </p>
             <p className="text-sm text-slate-600">
               Over the years, the institute has organized engineering, management, diploma,
               certificate, and occupational safety curricula tailored for both full-time learners
-              and working personnel seeking structured career advancement. NIEM maintains separate
+              and working personnel seeking structured career advancement. SMNIE maintains separate
               administrative desks for General Admissions (<span className="font-mono">info@smnie.in</span>),
               Examinations (<span className="font-mono">Exam@smnie.in</span>), and Student Verification (
               <span className="font-mono">studentverification@smnie.in</span>).
             </p>
             <p className="text-sm text-slate-600">
-              In keeping with our institutional commitment to transparency, NIEM clearly documents
+              In keeping with our institutional commitment to transparency, SMNIE clearly documents
               its historical background and membership references without overstating statutory
               authorities or fabricating external endorsements.
             </p>
@@ -55,7 +55,7 @@ export const AboutPage: React.FC = () => {
             <div className="rounded overflow-hidden border border-slate-200 bg-white">
               <AcademicImage
                 src={NIEM_MEDIA.campusHero}
-                alt="National Institute of Engineering and Management campus building"
+                alt="SMNIE campus building"
                 className="w-full aspect-[3/1] object-cover object-[35%_center]"
               />
             </div>
@@ -123,7 +123,7 @@ export const AboutPage: React.FC = () => {
               Academic Approach
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed mb-6">
-              NIEM structures coursework into clear modular units spanning core engineering
+              SMNIE structures coursework into clear modular units spanning core engineering
               principles, organizational management, and occupational safety orientation. Students
               are supported through structured curricula, study-centre coordination, and documented
               examination policies.
@@ -131,7 +131,7 @@ export const AboutPage: React.FC = () => {
             <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200">
               <AcademicImage
                 src={NIEM_MEDIA.lectureHall}
-                alt="NIEM academic lecture hall and management seminar environment"
+                alt="SMNIE academic lecture hall and management seminar environment"
               />
             </div>
           </div>
@@ -167,12 +167,12 @@ export const AboutPage: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-md p-4 flex items-center gap-4">
               <img
                 src={NIEM_MEDIA.logo}
-                alt="National Institute of Engineering official emblem"
+                alt="SMNIE official emblem"
                 className="w-16 h-16 rounded bg-white p-0.5 object-contain border border-slate-200 shrink-0"
               />
               <div>
                 <p className="font-serif text-base font-semibold text-[#0B2241]">
-                  N.I.E. · Knowledge is Future
+                  SMNIE · Knowledge is Future
                 </p>
                 <p className="text-xs text-slate-500">Established 1994 · New Delhi</p>
               </div>
@@ -214,12 +214,12 @@ export const AboutPage: React.FC = () => {
             <p className="font-serif italic text-xl text-slate-800 leading-relaxed">
               &ldquo;
               {siteSettings.director_message ||
-                'Since our founding in 1994, the National Institute of Engineering & Management has been guided by a straightforward commitment: quality technical and management education must remain practical, transparent, and accessible to determined learners.'}
+                'Since our founding in 1994, SMNIE has been guided by a straightforward commitment: quality technical and management education must remain practical, transparent, and accessible to determined learners.'}
               &rdquo;
             </p>
             <p className="mt-5 text-sm font-semibold text-[#0B2241]">
               {siteSettings.director_name ||
-                'Office of the Director — National Institute of Engineering & Management'}
+                'Office of the Director — SMNIE'}
             </p>
             <div className="mt-7 flex flex-wrap gap-4">
               <Link

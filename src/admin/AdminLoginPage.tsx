@@ -60,12 +60,12 @@ export const AdminLoginPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <img
               src={NIEM_MEDIA.logo}
-              alt="National Institute of Engineering official emblem"
+              alt="SMNIE official emblem"
               className="w-10 h-10 rounded bg-white p-0.5 object-contain shadow-sm shrink-0"
             />
             <div>
               <p className="font-serif text-base font-semibold text-white leading-tight">
-                NIEM Administration
+                SMNIE Administration
               </p>
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#E5C57B]">
                 Isolated Management Portal
@@ -89,7 +89,7 @@ export const AdminLoginPage: React.FC = () => {
               Administrator Sign In
             </h1>
             <p className="text-xs text-slate-300 mt-1">
-              Sign in with your assigned NIEM Super Administrator credentials. Public student portal
+              Sign in with your assigned SMNIE Super Administrator credentials. Public student portal
               accounts cannot access this console.
             </p>
           </div>
@@ -187,7 +187,7 @@ export const AdminLoginPage: React.FC = () => {
       </div>
 
       <p className="text-center text-[11px] text-slate-400 mt-8">
-        National Institute of Engineering &amp; Management — Institutional Administration Console
+        SMNIE — Institutional Administration Console
       </p>
     </div>
   );

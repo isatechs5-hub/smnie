@@ -7,7 +7,7 @@ interface SeoHeadProps {
 
 export const SeoHead: React.FC<SeoHeadProps> = ({ title, description }) => {
   useEffect(() => {
-    const fullTitle = `${title} | NIEM — National Institute of Engineering & Management`;
+    const fullTitle = `${title} | SMNIE`;
     document.title = fullTitle;
 
     const setMeta = (selector: string, content: string) => {

@@ -82,7 +82,7 @@ export const CoursesPage: React.FC = () => {
     <>
       <SeoHead
         title="Courses Offered"
-        description="Explore NIEM academic programmes across Engineering, Management, Diploma, Undergraduate, Postgraduate, Certificate, Professional Training, and OSHA Safety categories."
+        description="Explore SMNIE academic programmes across Engineering, Management, Diploma, Undergraduate, Postgraduate, Certificate, Professional Training, and OSHA Safety categories."
       />
       <PageHeader
         breadcrumb="Courses Offered"
