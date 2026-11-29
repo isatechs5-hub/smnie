@@ -345,18 +345,124 @@ export function normalizeHostzenValue(value: unknown): unknown {
   return value;
 }
 
-export function isHostzenConfigured(): boolean {
-  return Boolean(process.env.HOSTZEN_PROJECT_ID && process.env.HOSTZEN_API_KEY);
+const ENV_PLACEHOLDER_RE = /^(?:PASTE_YOUR_|YOUR_|REPLACE_WITH_|CHANGE_ME)/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Trim whitespace, strip accidental surrounding quotes pasted into hosting UIs
+ * (such as Vercel/Netlify Environment Variables), and ignore .env.example placeholders.
+ */
+export function cleanEnvValue(raw: string | undefined): string {
+  if (!raw) return '';
+  let val = raw.trim();
+  if (
+    (val.startsWith('"') && val.endsWith('"')) ||
+    (val.startsWith("'") && val.endsWith("'"))
+  ) {
+    val = val.slice(1, -1).trim();
+  }
+  if (!val || ENV_PLACEHOLDER_RE.test(val)) {
+    return '';
+  }
+  return val;
+}
+
+/**
+ * Decode a JWT payload (without verification) to inspect non-secret metadata
+ * such as `projectId` and `role` (`service_role` vs `cli`).
+ */
+export function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const json = Buffer.from(parts[1], 'base64url').toString('utf8');
+    const parsed = JSON.parse(json);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Normalize a Hostzens API URL so both "https://hostzens.com/api" and
+ * project subdomains like "https://<prefix>.hostzens.com" resolve to ".../api".
+ */
+export function normalizeHostzenApiUrl(rawUrl: string | undefined): string {
+  const cleaned = cleanEnvValue(rawUrl).replace(/\/+$/, '');
+  if (!cleaned) return 'https://hostzens.com/api';
+  if (/\/api$/i.test(cleaned)) return cleaned;
+  return `${cleaned}/api`;
+}
+
+export interface ResolvedHostzenConfig {
+  apiUrl: string;
+  origin: string;
+  projectId: string;
+  apiKey: string;
+  serviceKey: string;
+}
+
+/**
+ * Resolve normalized Hostzens connection details from environment variables.
+ * - Accepts permanent `service_role` keys in HOSTZEN_SERVICE_KEY or HOSTZEN_API_KEY
+ *   as well as CLI tokens.
+ * - Automatically extracts the canonical UUID `projectId` from the JWT payload if
+ *   HOSTZEN_PROJECT_ID was set to a project URL or omitted.
+ */
+export function resolveHostzenConfig(
+  env: Record<string, string | undefined> = process.env
+): ResolvedHostzenConfig {
+  const serviceKeyEnv = cleanEnvValue(env.HOSTZEN_SERVICE_KEY);
+  const apiKeyEnv = cleanEnvValue(env.HOSTZEN_API_KEY);
+  const apiKeyPayload = apiKeyEnv ? decodeJwtPayload(apiKeyEnv) : null;
+  const serviceKeyPayload = serviceKeyEnv ? decodeJwtPayload(serviceKeyEnv) : null;
+
+  // Prefer a permanent service_role key when available to avoid CLI credential revocations
+  const apiKey =
+    serviceKeyEnv ||
+    apiKeyEnv;
+
+  const serviceKey =
+    serviceKeyEnv ||
+    (apiKeyPayload?.role === 'service_role' ? apiKeyEnv : '');
+
+  const rawProjectId = cleanEnvValue(env.HOSTZEN_PROJECT_ID);
+  const jwtProjectId =
+    (typeof serviceKeyPayload?.projectId === 'string' && serviceKeyPayload.projectId) ||
+    (typeof apiKeyPayload?.projectId === 'string' && apiKeyPayload.projectId) ||
+    '';
+
+  const projectId = UUID_RE.test(rawProjectId)
+    ? rawProjectId
+    : UUID_RE.test(jwtProjectId)
+      ? jwtProjectId
+      : rawProjectId;
+
+  const apiUrl = normalizeHostzenApiUrl(env.HOSTZEN_API_URL);
+  const origin = apiUrl.replace(/\/api$/i, '');
+
+  return {
+    apiUrl,
+    origin,
+    projectId,
+    apiKey,
+    serviceKey,
+  };
+}
+
+export function isHostzenConfigured(
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  const cfg = resolveHostzenConfig(env);
+  return Boolean(cfg.projectId && cfg.apiKey);
 }
 
 export async function executeHostzenSql(query: string): Promise<HostzenSqlResponse> {
-  const apiUrl = (process.env.HOSTZEN_API_URL || 'https://hostzens.com/api').replace(/\/+$/, '');
-  const projectId = process.env.HOSTZEN_PROJECT_ID;
-  const apiKey = process.env.HOSTZEN_API_KEY;
+  const { apiUrl, projectId, apiKey } = resolveHostzenConfig();
 
   if (!projectId || !apiKey) {
     throw new Error(
-      'Hostzens database is not configured. Set HOSTZEN_PROJECT_ID and HOSTZEN_API_KEY in environment.'
+      'Hostzens database is not configured. Set HOSTZEN_PROJECT_ID and HOSTZEN_API_KEY (or HOSTZEN_SERVICE_KEY) in environment.'
     );
   }
 
@@ -364,6 +470,7 @@ export async function executeHostzenSql(query: string): Promise<HostzenSqlRespon
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
+      apikey: apiKey,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ projectId, query }),
@@ -424,7 +531,7 @@ export async function hostzenProxyCallback(
 let schemaReadyPromise: Promise<void> | null = null;
 let schemaReady = false;
 
-const NIEM_SCHEMA_DDL = `
+export const NIEM_SCHEMA_DDL = `
 CREATE TABLE IF NOT EXISTS "roles" (
   "id" serial PRIMARY KEY NOT NULL,
   "name" text NOT NULL UNIQUE,

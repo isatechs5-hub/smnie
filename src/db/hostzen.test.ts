@@ -3,9 +3,43 @@ import assert from 'node:assert/strict';
 import {
   aliasTopLevelColumns,
   bindSqlParams,
+  cleanEnvValue,
   escapePgLiteral,
+  normalizeHostzenApiUrl,
   normalizeHostzenValue,
+  resolveHostzenConfig,
 } from './hostzen';
+
+test('cleanEnvValue trims whitespace, strips wrapping quotes, and ignores placeholders', () => {
+  assert.equal(cleanEnvValue('  "badb1265-b34a-4704-8d8e-bb9bb879338b"  '), 'badb1265-b34a-4704-8d8e-bb9bb879338b');
+  assert.equal(cleanEnvValue("'https://hostzens.com/api'"), 'https://hostzens.com/api');
+  assert.equal(cleanEnvValue('PASTE_YOUR_ACTIVE_HOSTZEN_CLI_API_KEY_HERE'), '');
+  assert.equal(cleanEnvValue('YOUR_HOSTZEN_PROJECT_ID'), '');
+  assert.equal(cleanEnvValue(undefined), '');
+});
+
+test('resolveHostzenConfig extracts UUID projectId from JWT and normalizes project subdomain URLs', () => {
+  const payload = Buffer.from(
+    JSON.stringify({ role: 'service_role', projectId: 'badb1265-b34a-4704-8d8e-bb9bb879338b' })
+  ).toString('base64url');
+  const fakeServiceJwt = `eyJhbGciOiJIUzI1NiJ9.${payload}.sig`;
+
+  assert.equal(
+    normalizeHostzenApiUrl('https://badb1265b34a47048d8e.hostzens.com'),
+    'https://badb1265b34a47048d8e.hostzens.com/api'
+  );
+  assert.equal(normalizeHostzenApiUrl('https://hostzens.com/api/'), 'https://hostzens.com/api');
+
+  const cfg = resolveHostzenConfig({
+    HOSTZEN_API_URL: 'https://badb1265b34a47048d8e.hostzens.com',
+    HOSTZEN_PROJECT_ID: 'https://badb1265b34a47048d8e.hostzens.com',
+    HOSTZEN_API_KEY: fakeServiceJwt,
+  });
+  assert.equal(cfg.projectId, 'badb1265-b34a-4704-8d8e-bb9bb879338b');
+  assert.equal(cfg.apiUrl, 'https://badb1265b34a47048d8e.hostzens.com/api');
+  assert.equal(cfg.origin, 'https://badb1265b34a47048d8e.hostzens.com');
+  assert.equal(cfg.serviceKey, fakeServiceJwt);
+});
 
 test('escapePgLiteral safely escapes strings, dates, booleans, nulls, and SQL injection payloads', () => {
   assert.equal(escapePgLiteral(null), 'NULL');

@@ -1,9 +1,8 @@
 import path from 'path';
-import { isHostzenConfigured } from './hostzen.ts';
+import { cleanEnvValue, isHostzenConfigured, resolveHostzenConfig } from './hostzen.ts';
 
-export const HOSTZEN_STORAGE_BUCKET = (
-  process.env.HOSTZEN_STORAGE_BUCKET || 'niem-media'
-).trim();
+export const HOSTZEN_STORAGE_BUCKET =
+  cleanEnvValue(process.env.HOSTZEN_STORAGE_BUCKET) || 'niem-media';
 
 export const HOSTZEN_STORAGE_URI_PREFIX = 'hostzen://';
 
@@ -15,11 +14,11 @@ let bucketReady = false;
 let bucketReadyPromise: Promise<void> | null = null;
 
 function getHostzenApiBase(): string {
-  return (process.env.HOSTZEN_API_URL || 'https://hostzens.com/api').replace(/\/+$/, '');
+  return resolveHostzenConfig().apiUrl;
 }
 
 function getHostzenOrigin(): string {
-  return getHostzenApiBase().replace(/\/api$/, '');
+  return resolveHostzenConfig().origin;
 }
 
 /**
@@ -99,8 +98,9 @@ export function getHostzenStorageObjectUrl(storageUri: string): string | null {
  * Never exposed to client bundles.
  */
 export async function getHostzenServiceKey(forceRefresh = false): Promise<string> {
-  if (process.env.HOSTZEN_SERVICE_KEY) {
-    return process.env.HOSTZEN_SERVICE_KEY.trim();
+  const cfg = resolveHostzenConfig();
+  if (cfg.serviceKey) {
+    return cfg.serviceKey;
   }
 
   const now = Date.now();
@@ -108,15 +108,16 @@ export async function getHostzenServiceKey(forceRefresh = false): Promise<string
     return cachedServiceKey;
   }
 
-  const projectId = process.env.HOSTZEN_PROJECT_ID;
-  const apiKey = process.env.HOSTZEN_API_KEY;
-  if (!projectId || !apiKey) {
+  if (!cfg.projectId || !cfg.apiKey) {
     throw new Error('Hostzens storage requires HOSTZEN_PROJECT_ID and HOSTZEN_API_KEY.');
   }
 
-  const res = await fetch(`${getHostzenApiBase()}/projects/${encodeURIComponent(projectId)}/keys`, {
-    headers: { Authorization: `Bearer ${apiKey}` },
-  });
+  const res = await fetch(
+    `${cfg.apiUrl}/projects/${encodeURIComponent(cfg.projectId)}/keys`,
+    {
+      headers: { Authorization: `Bearer ${cfg.apiKey}` },
+    }
+  );
 
   if (!res.ok) {
     const body = await res.text();

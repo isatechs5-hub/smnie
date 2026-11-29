@@ -1,7 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
-import { db } from './index.ts';
-import { ensureHostzenSchema } from './hostzen.ts';
+import { db, ensureDatabaseSchema } from './index.ts';
 import {
   accreditationRecords,
   announcements,
@@ -35,8 +34,8 @@ export async function ensureSeeded(): Promise<void> {
 }
 
 async function runSeed(): Promise<void> {
-  // 0. Ensure Hostzens project schema tables exist
-  await ensureHostzenSchema();
+  // 0. Ensure PostgreSQL schema tables exist (Hostzens HTTP or direct DATABASE_URL)
+  await ensureDatabaseSchema();
 
   // 1. Seed Roles
   const roleSeeds = [

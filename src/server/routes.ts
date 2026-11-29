@@ -7,7 +7,7 @@ import express, { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
 import { and, desc, eq, ilike, or } from 'drizzle-orm';
-import { db } from '../db/index.ts';
+import { db, getDatabaseMode } from '../db/index.ts';
 import {
   accreditationRecords,
   adminSessions,
@@ -245,6 +245,33 @@ router.get('/media/:filename', async (req: Request, res: Response) => {
   } catch (err) {
     console.error('Website media load error:', err);
     return res.status(500).json({ error: 'Unable to load institutional media asset.' });
+  }
+});
+
+// Safe, secret-free health check before lazy DB middleware
+router.get('/health', async (_req: Request, res: Response) => {
+  const dbMode = getDatabaseMode();
+  if (dbMode === 'unconfigured') {
+    return res.status(503).json({
+      ok: false,
+      dbMode,
+      reason: 'missing_db_config',
+    });
+  }
+  try {
+    await ensureSeeded();
+    return res.json({ ok: true, dbMode, reason: 'ok' });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    let reason = 'db_connection_error';
+    if (/revoked/i.test(msg)) {
+      reason = 'hostzen_credential_revoked';
+    } else if (/403|access denied/i.test(msg)) {
+      reason = 'hostzen_access_denied';
+    } else if (/401|unauthorized/i.test(msg)) {
+      reason = 'hostzen_unauthorized';
+    }
+    return res.status(503).json({ ok: false, dbMode, reason });
   }
 });
 
