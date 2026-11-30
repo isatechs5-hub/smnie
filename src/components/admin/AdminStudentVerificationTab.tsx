@@ -19,6 +19,7 @@ import {
 import { adminApiDownload, adminApiFetch, adminFetchBlob } from '../../admin/adminApi';
 import { validateCertificateUploadFile } from '../../utils/validation';
 import { AdminCourse } from './AdminCoursesTab';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import {
   AdminCertificate,
   AdminStudent,
@@ -86,6 +87,18 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+
+  const [deleteTarget, setDeleteTarget] = useState<{
+    kind: 'certificate' | 'verification';
+    id: number;
+    title: string;
+    itemLabel: string;
+    warningText: string;
+    endpoint: string;
+    successText: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     if (students.length > 0 && !selectedStudentId) {
@@ -289,21 +302,51 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
     }
   };
 
-  const handleDeleteCertificate = async (cert: AdminCertificate) => {
+  const requestDeleteCertificate = (cert: AdminCertificate) => {
+    setDeleteError(null);
+    setDeleteTarget({
+      kind: 'certificate',
+      id: cert.id,
+      title: 'Delete Student Certificate',
+      itemLabel: `${cert.certificateNumber} (${cert.studentName})`,
+      warningText:
+        'This certificate and its stored file will be permanently deleted from the live database and Hostzens Storage.',
+      endpoint: `/api/admin/certificates/${cert.id}`,
+      successText: `Removed certificate ${cert.certificateNumber} from Hostzens database.`,
+    });
+  };
+
+  const requestDeleteVerification = (v: AdminVerificationLog) => {
+    setDeleteError(null);
+    setDeleteTarget({
+      kind: 'verification',
+      id: v.id,
+      title: 'Delete Verification Request',
+      itemLabel: `${v.referenceCode} (${v.fullName})`,
+      warningText:
+        'This formal verification request will be permanently deleted from the live database.',
+      endpoint: `/api/admin/enquiries/${v.id}`,
+      successText: `Deleted verification request ${v.referenceCode} from database.`,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
     setFeedback(null);
     try {
-      await adminApiFetch(`/api/admin/certificates/${cert.id}`, { method: 'DELETE' });
-      if (previewCert?.id === cert.id) closePreview();
-      setFeedback({
-        type: 'ok',
-        text: `Removed certificate ${cert.certificateNumber} from Hostzens database.`,
-      });
+      await adminApiFetch(deleteTarget.endpoint, { method: 'DELETE' });
+      if (deleteTarget.kind === 'certificate' && previewCert?.id === deleteTarget.id) {
+        closePreview();
+      }
+      setFeedback({ type: 'ok', text: deleteTarget.successText });
+      setDeleteTarget(null);
       await onRefresh();
     } catch (err) {
-      setFeedback({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Unable to delete certificate.',
-      });
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete record.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -953,9 +996,10 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteCertificate(cert)}
+                          onClick={() => requestDeleteCertificate(cert)}
                           aria-label={`Delete certificate ${cert.certificateNumber}`}
-                          className="p-1.5 text-slate-400 hover:text-red-700"
+                          title="Delete certificate"
+                          className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -985,11 +1029,12 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
                   <th className="py-2.5 px-4 font-semibold">Requester</th>
                   <th className="py-2.5 px-4 font-semibold">Lookup Details</th>
                   <th className="py-2.5 px-4 font-semibold">Status</th>
+                  <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {verifications.slice(0, 10).map((v) => (
-                  <tr key={v.id}>
+                  <tr key={v.id} className="hover:bg-slate-50/70">
                     <td className="py-2.5 px-4 font-mono text-[#0B2241] whitespace-nowrap">
                       {v.referenceCode}
                     </td>
@@ -1003,6 +1048,17 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
                     </td>
                     <td className="py-2.5 px-4 uppercase font-semibold text-slate-700 whitespace-nowrap">
                       {v.status.replace('_', ' ')}
+                    </td>
+                    <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => requestDeleteVerification(v)}
+                        aria-label={`Delete formal verification request ${v.referenceCode}`}
+                        title="Delete verification request"
+                        className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -1087,6 +1143,22 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
           </div>
         </div>
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title={deleteTarget?.title || 'Delete Record'}
+        itemLabel={deleteTarget?.itemLabel || ''}
+        warningText={deleteTarget?.warningText}
+        deleting={deleting}
+        error={deleteError}
+        onCancel={() => {
+          if (!deleting) {
+            setDeleteTarget(null);
+            setDeleteError(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

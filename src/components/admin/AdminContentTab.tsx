@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import { adminApiFetch } from '../../admin/adminApi';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
 export interface AdminAnnouncement {
   id: number;
@@ -42,6 +43,15 @@ export const AdminContentTab: React.FC<Props> = ({
 }) => {
   const [sub, setSub] = useState<'accreditations' | 'announcements' | 'site'>('accreditations');
   const [savedToast, setSavedToast] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    title: string;
+    itemLabel: string;
+    warningText: string;
+    endpoint: string;
+    successText: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [newAnn, setNewAnn] = useState({
     title: '',
@@ -92,9 +102,21 @@ export const AdminContentTab: React.FC<Props> = ({
     flashSaved('Announcement published.');
   };
 
-  const handleDeleteAnnouncement = async (id: number) => {
-    await adminApiFetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
-    await onRefresh();
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await adminApiFetch(deleteTarget.endpoint, { method: 'DELETE' });
+      const msg = deleteTarget.successText;
+      setDeleteTarget(null);
+      await onRefresh();
+      flashSaved(msg);
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete record.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -155,34 +177,61 @@ export const AdminContentTab: React.FC<Props> = ({
 
       {sub === 'accreditations' && (
         <div className="space-y-4">
-          {accreditations.map((acc) => (
-            <div key={acc.id} className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <span className="font-mono text-xs text-[#8F6A24]">{acc.code}</span>
-                  <h4 className="font-serif text-lg font-semibold text-[#0B2241]">
-                    {acc.bodyName}
-                  </h4>
-                </div>
-                <select
-                  aria-label={`Verification status for ${acc.bodyName}`}
-                  value={acc.verificationStatus}
-                  onChange={(e) =>
-                    handleUpdateAccreditation(acc.id, e.target.value, acc.verificationNote)
-                  }
-                  className="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded bg-white"
-                >
-                  <option value="pending_verification">
-                    Institutional Claim — Independent Verification Pending
-                  </option>
-                  <option value="reference_only">Historical / Supplied Reference Only</option>
-                  <option value="under_review">Under Administrative Review</option>
-                  <option value="documented">Supporting Documentation On File</option>
-                </select>
-              </div>
-              <p className="text-xs text-slate-600">{acc.verificationNote}</p>
+          {accreditations.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-md p-6 text-xs text-slate-500 text-center">
+              No accreditation records found.
             </div>
-          ))}
+          ) : (
+            accreditations.map((acc) => (
+              <div key={acc.id} className="bg-white border border-slate-200 rounded-md p-5 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="font-mono text-xs text-[#8F6A24]">{acc.code}</span>
+                    <h4 className="font-serif text-lg font-semibold text-[#0B2241]">
+                      {acc.bodyName}
+                    </h4>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label={`Verification status for ${acc.bodyName}`}
+                      value={acc.verificationStatus}
+                      onChange={(e) =>
+                        handleUpdateAccreditation(acc.id, e.target.value, acc.verificationNote)
+                      }
+                      className="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded bg-white"
+                    >
+                      <option value="pending_verification">
+                        Institutional Claim — Independent Verification Pending
+                      </option>
+                      <option value="reference_only">Historical / Supplied Reference Only</option>
+                      <option value="under_review">Under Administrative Review</option>
+                      <option value="documented">Supporting Documentation On File</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeleteTarget({
+                          title: 'Delete Accreditation Record',
+                          itemLabel: `${acc.code} — ${acc.bodyName}`,
+                          warningText:
+                            'This permanently removes the accreditation record from the live database and public Accreditations page.',
+                          endpoint: `/api/admin/accreditations/${acc.id}`,
+                          successText: `Deleted accreditation record ${acc.bodyName}.`,
+                        });
+                      }}
+                      aria-label={`Delete accreditation ${acc.bodyName}`}
+                      title="Delete accreditation record"
+                      className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-600">{acc.verificationNote}</p>
+              </div>
+            ))
+          )}
         </div>
       )}
 
@@ -243,11 +292,22 @@ export const AdminContentTab: React.FC<Props> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleDeleteAnnouncement(a.id)}
+                  onClick={() => {
+                    setDeleteError(null);
+                    setDeleteTarget({
+                      title: 'Delete Announcement',
+                      itemLabel: a.title,
+                      warningText:
+                        'This announcement will be permanently deleted from the live database and removed from the website.',
+                      endpoint: `/api/admin/announcements/${a.id}`,
+                      successText: 'Announcement deleted.',
+                    });
+                  }}
                   aria-label={`Delete announcement ${a.title}`}
-                  className="p-1.5 text-slate-400 hover:text-red-700"
+                  title="Delete announcement"
+                  className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors shrink-0"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -265,12 +325,33 @@ export const AdminContentTab: React.FC<Props> = ({
           </h4>
           {settings.map((item) => (
             <div key={item.key}>
-              <label
-                htmlFor={`setting-${item.key}`}
-                className="block font-semibold text-slate-700 mb-1"
-              >
-                {item.label}
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label
+                  htmlFor={`setting-${item.key}`}
+                  className="block font-semibold text-slate-700"
+                >
+                  {item.label}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteError(null);
+                    setDeleteTarget({
+                      title: 'Delete Site Setting',
+                      itemLabel: `${item.label} (${item.key})`,
+                      warningText:
+                        'This removes the saved setting entry from the live database. Public pages will fall back to default text.',
+                      endpoint: `/api/admin/site-settings/${item.id}`,
+                      successText: `Deleted setting "${item.label}".`,
+                    });
+                  }}
+                  aria-label={`Delete setting ${item.label}`}
+                  title={`Delete ${item.label}`}
+                  className="p-1 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
               {item.value.length > 90 ? (
                 <textarea
                   id={`setting-${item.key}`}
@@ -301,6 +382,22 @@ export const AdminContentTab: React.FC<Props> = ({
           </button>
         </form>
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title={deleteTarget?.title || 'Delete Record'}
+        itemLabel={deleteTarget?.itemLabel || ''}
+        warningText={deleteTarget?.warningText}
+        deleting={deleting}
+        error={deleteError}
+        onCancel={() => {
+          if (!deleting) {
+            setDeleteTarget(null);
+            setDeleteError(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

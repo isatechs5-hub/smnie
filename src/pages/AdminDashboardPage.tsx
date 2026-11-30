@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react';
 import { adminApiFetch } from '../admin/adminApi';
 import { useAdminAuth } from '../admin/AdminAuthContext';
@@ -33,6 +34,7 @@ import {
   AdminVerificationLog,
 } from '../components/admin/AdminStudentsResultsTab';
 import { AdminStudentVerificationTab } from '../components/admin/AdminStudentVerificationTab';
+import { ConfirmDeleteModal } from '../components/admin/ConfirmDeleteModal';
 
 type AdminTab = 'verification' | 'overview' | 'applications' | 'courses' | 'students' | 'content';
 
@@ -76,6 +78,14 @@ export const AdminDashboardPage: React.FC = () => {
   const [accreditations, setAccreditations] = useState<AdminAccreditation[]>([]);
   const [settings, setSettings] = useState<AdminSettingItem[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
+  const [overviewDeleteTarget, setOverviewDeleteTarget] = useState<{
+    title: string;
+    itemLabel: string;
+    warningText: string;
+    endpoint: string;
+  } | null>(null);
+  const [overviewDeleting, setOverviewDeleting] = useState(false);
+  const [overviewDeleteError, setOverviewDeleteError] = useState<string | null>(null);
 
   const loadAllAdminData = useCallback(async () => {
     setDataLoading(true);
@@ -123,6 +133,21 @@ export const AdminDashboardPage: React.FC = () => {
   const handleLogout = async () => {
     await logoutAdmin();
     navigate('/admin/login', { replace: true });
+  };
+
+  const handleConfirmOverviewDelete = async () => {
+    if (!overviewDeleteTarget) return;
+    setOverviewDeleting(true);
+    setOverviewDeleteError(null);
+    try {
+      await adminApiFetch(overviewDeleteTarget.endpoint, { method: 'DELETE' });
+      setOverviewDeleteTarget(null);
+      await loadAllAdminData();
+    } catch (err) {
+      setOverviewDeleteError(err instanceof Error ? err.message : 'Unable to delete record.');
+    } finally {
+      setOverviewDeleting(false);
+    }
   };
 
   const navItems: Array<{
@@ -293,23 +318,47 @@ export const AdminDashboardPage: React.FC = () => {
                       </button>
                     </div>
                     <div className="divide-y divide-slate-100 text-xs">
-                      {overview.recentApplications.map((a) => (
-                        <div
-                          key={a.id}
-                          className="py-3 flex items-center justify-between gap-4"
-                        >
-                          <div>
-                            <div className="font-mono text-[#0B2241]">{a.referenceNumber}</div>
-                            <div className="font-semibold text-slate-900">
-                              {a.fullName} —{' '}
-                              <span className="font-normal text-slate-600">{a.courseName}</span>
+                      {overview.recentApplications.length === 0 ? (
+                        <p className="py-3 text-slate-500">No applications recorded yet.</p>
+                      ) : (
+                        overview.recentApplications.map((a) => (
+                          <div
+                            key={a.id}
+                            className="py-3 flex items-center justify-between gap-4"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-mono text-[#0B2241]">{a.referenceNumber}</div>
+                              <div className="font-semibold text-slate-900 truncate">
+                                {a.fullName} —{' '}
+                                <span className="font-normal text-slate-600">{a.courseName}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="uppercase font-semibold text-slate-700">
+                                {a.status.replace('_', ' ')}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOverviewDeleteError(null);
+                                  setOverviewDeleteTarget({
+                                    title: 'Delete Application',
+                                    itemLabel: `${a.referenceNumber} — ${a.fullName}`,
+                                    warningText:
+                                      'This permanently deletes the admission application and any uploaded applicant documents from the live database.',
+                                    endpoint: `/api/admin/applications/${a.id}`,
+                                  });
+                                }}
+                                aria-label={`Delete application ${a.referenceNumber}`}
+                                title="Delete application"
+                                className="p-1 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
                             </div>
                           </div>
-                          <span className="uppercase font-semibold text-slate-700 shrink-0">
-                            {a.status.replace('_', ' ')}
-                          </span>
-                        </div>
-                      ))}
+                        ))
+                      )}
                     </div>
                   </div>
 
@@ -322,11 +371,34 @@ export const AdminDashboardPage: React.FC = () => {
                     ) : (
                       <ul className="divide-y divide-slate-100 text-xs">
                         {overview.recentActivities.map((log) => (
-                          <li key={log.id} className="py-2.5">
-                            <div className="font-semibold text-slate-800">{log.action}</div>
-                            <div className="text-slate-500">
-                              {log.actorEmail} · {log.details || log.entityId}
+                          <li
+                            key={log.id}
+                            className="py-2.5 flex items-start justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-800">{log.action}</div>
+                              <div className="text-slate-500 break-words">
+                                {log.actorEmail} · {log.details || log.entityId}
+                              </div>
                             </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOverviewDeleteError(null);
+                                setOverviewDeleteTarget({
+                                  title: 'Delete Audit Activity Log',
+                                  itemLabel: `${log.action} (${log.entityId || `#${log.id}`})`,
+                                  warningText:
+                                    'This removes the selected activity log entry from the live database.',
+                                  endpoint: `/api/admin/audit-logs/${log.id}`,
+                                });
+                              }}
+                              aria-label={`Delete audit activity ${log.action} #${log.id}`}
+                              title="Delete audit log entry"
+                              className="p-1 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
                           </li>
                         ))}
                       </ul>
@@ -373,6 +445,22 @@ export const AdminDashboardPage: React.FC = () => {
           </main>
         </div>
       </div>
+
+      <ConfirmDeleteModal
+        open={Boolean(overviewDeleteTarget)}
+        title={overviewDeleteTarget?.title || 'Delete Record'}
+        itemLabel={overviewDeleteTarget?.itemLabel || ''}
+        warningText={overviewDeleteTarget?.warningText}
+        deleting={overviewDeleting}
+        error={overviewDeleteError}
+        onCancel={() => {
+          if (!overviewDeleting) {
+            setOverviewDeleteTarget(null);
+            setOverviewDeleteError(null);
+          }
+        }}
+        onConfirm={handleConfirmOverviewDelete}
+      />
     </>
   );
 };

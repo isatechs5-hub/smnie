@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Download, FileText, Search } from 'lucide-react';
+import { Download, FileText, Search, Trash2 } from 'lucide-react';
 import { adminApiDownload, adminApiFetch } from '../../admin/adminApi';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
 export interface AdminApplication {
   id: number;
@@ -52,6 +53,16 @@ export const AdminApplicationsTab: React.FC<Props> = ({
   const [editStatus, setEditStatus] = useState('pending');
   const [editNotes, setEditNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    kind: 'application' | 'enquiry';
+    id: number;
+    title: string;
+    itemLabel: string;
+    warningText: string;
+    endpoint: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const filteredApps = applications.filter((a) => {
     if (statusFilter !== 'all' && a.status !== statusFilter) return false;
@@ -85,6 +96,24 @@ export const AdminApplicationsTab: React.FC<Props> = ({
       body: JSON.stringify({ status }),
     });
     await onRefresh();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await adminApiFetch(deleteTarget.endpoint, { method: 'DELETE' });
+      if (deleteTarget.kind === 'application' && editingApp?.id === deleteTarget.id) {
+        setEditingApp(null);
+      }
+      setDeleteTarget(null);
+      await onRefresh();
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete record.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -170,62 +199,92 @@ export const AdminApplicationsTab: React.FC<Props> = ({
                   <th className="py-3 px-4 font-semibold">Programme</th>
                   <th className="py-3 px-4 font-semibold">Documents</th>
                   <th className="py-3 px-4 font-semibold">Status</th>
-                  <th className="py-3 px-4 font-semibold text-right">Action</th>
+                  <th className="py-3 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredApps.map((app) => (
-                  <tr key={app.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4 font-mono text-[#0B2241] whitespace-nowrap">
-                      {app.referenceNumber}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">{app.fullName}</div>
-                      <div className="text-slate-500">
-                        {app.email} · {app.mobile}
-                      </div>
-                      <div className="text-slate-400">
-                        {app.qualification} · {app.city}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-slate-800 max-w-xs">{app.courseName}</td>
-                    <td className="py-3 px-4">
-                      {app.documents.length === 0 ? (
-                        <span className="text-slate-400">None</span>
-                      ) : (
-                        <div className="space-y-1">
-                          {app.documents.map((d) => (
-                            <button
-                              key={d.id}
-                              type="button"
-                              onClick={() => adminApiDownload(`/api/documents/${d.id}/download`, d.originalName)}
-                              className="inline-flex items-center gap-1 text-[#0B2241] underline"
-                            >
-                              <FileText className="w-3 h-3" aria-hidden="true" />
-                              <span className="truncate max-w-[140px]">{d.originalName}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap font-semibold uppercase text-slate-800">
-                      {app.status.replace('_', ' ')}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingApp(app);
-                          setEditStatus(app.status);
-                          setEditNotes(app.internalNotes || '');
-                        }}
-                        className="px-3 py-1.5 text-xs font-semibold text-[#0B2241] border border-[#0B2241] rounded hover:bg-[#0B2241] hover:text-white transition-colors"
-                      >
-                        Review
-                      </button>
+                {filteredApps.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-8 px-4 text-center text-slate-500">
+                      No applications found.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredApps.map((app) => (
+                    <tr key={app.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 px-4 font-mono text-[#0B2241] whitespace-nowrap">
+                        {app.referenceNumber}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-slate-900">{app.fullName}</div>
+                        <div className="text-slate-500">
+                          {app.email} · {app.mobile}
+                        </div>
+                        <div className="text-slate-400">
+                          {app.qualification} · {app.city}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-slate-800 max-w-xs">{app.courseName}</td>
+                      <td className="py-3 px-4">
+                        {app.documents.length === 0 ? (
+                          <span className="text-slate-400">None</span>
+                        ) : (
+                          <div className="space-y-1">
+                            {app.documents.map((d) => (
+                              <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => adminApiDownload(`/api/documents/${d.id}/download`, d.originalName)}
+                                className="inline-flex items-center gap-1 text-[#0B2241] underline"
+                              >
+                                <FileText className="w-3 h-3" aria-hidden="true" />
+                                <span className="truncate max-w-[140px]">{d.originalName}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap font-semibold uppercase text-slate-800">
+                        {app.status.replace('_', ' ')}
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingApp(app);
+                              setEditStatus(app.status);
+                              setEditNotes(app.internalNotes || '');
+                            }}
+                            className="px-3 py-1.5 text-xs font-semibold text-[#0B2241] border border-[#0B2241] rounded hover:bg-[#0B2241] hover:text-white transition-colors"
+                          >
+                            Review
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDeleteError(null);
+                              setDeleteTarget({
+                                kind: 'application',
+                                id: app.id,
+                                title: 'Delete Application',
+                                itemLabel: `${app.referenceNumber} — ${app.fullName}`,
+                                warningText:
+                                  'This permanently deletes the admission application and any uploaded applicant documents from the live database.',
+                                endpoint: `/api/admin/applications/${app.id}`,
+                              });
+                            }}
+                            aria-label={`Delete application ${app.referenceNumber}`}
+                            title="Delete application"
+                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -315,45 +374,92 @@ export const AdminApplicationsTab: React.FC<Props> = ({
                 <th className="py-3 px-4 font-semibold">Sender</th>
                 <th className="py-3 px-4 font-semibold">Department &amp; Subject</th>
                 <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {enquiries.map((enq) => (
-                <tr key={enq.id} className="hover:bg-slate-50/70">
-                  <td className="py-3 px-4 font-mono text-[#0B2241] whitespace-nowrap">
-                    {enq.referenceCode}
-                  </td>
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-slate-900">{enq.fullName}</div>
-                    <div className="text-slate-500">
-                      {enq.email} · {enq.mobile}
-                    </div>
-                  </td>
-                  <td className="py-3 px-4 max-w-md">
-                    <div className="text-[11px] uppercase text-[#8F6A24] font-semibold">
-                      {enq.enquiryType}
-                    </div>
-                    <div className="font-medium text-slate-900">{enq.subject}</div>
-                    <div className="text-slate-600 mt-0.5 line-clamp-2">{enq.message}</div>
-                  </td>
-                  <td className="py-3 px-4 whitespace-nowrap">
-                    <select
-                      aria-label={`Status for enquiry ${enq.referenceCode}`}
-                      value={enq.status}
-                      onChange={(e) => handleEnquiryStatus(enq.id, e.target.value)}
-                      className="px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white"
-                    >
-                      <option value="new">New</option>
-                      <option value="in_progress">In Progress</option>
-                      <option value="resolved">Resolved</option>
-                    </select>
+              {enquiries.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-8 px-4 text-center text-slate-500">
+                    No enquiries recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                enquiries.map((enq) => (
+                  <tr key={enq.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4 font-mono text-[#0B2241] whitespace-nowrap">
+                      {enq.referenceCode}
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-semibold text-slate-900">{enq.fullName}</div>
+                      <div className="text-slate-500">
+                        {enq.email} · {enq.mobile}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4 max-w-md">
+                      <div className="text-[11px] uppercase text-[#8F6A24] font-semibold">
+                        {enq.enquiryType}
+                      </div>
+                      <div className="font-medium text-slate-900">{enq.subject}</div>
+                      <div className="text-slate-600 mt-0.5 line-clamp-2">{enq.message}</div>
+                    </td>
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <select
+                        aria-label={`Status for enquiry ${enq.referenceCode}`}
+                        value={enq.status}
+                        onChange={(e) => handleEnquiryStatus(enq.id, e.target.value)}
+                        className="px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white"
+                      >
+                        <option value="new">New</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                      </select>
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleteError(null);
+                          setDeleteTarget({
+                            kind: 'enquiry',
+                            id: enq.id,
+                            title: 'Delete Enquiry',
+                            itemLabel: `${enq.referenceCode} — ${enq.fullName}`,
+                            warningText:
+                              'This enquiry will be permanently deleted from the live database.',
+                            endpoint: `/api/admin/enquiries/${enq.id}`,
+                          });
+                        }}
+                        aria-label={`Delete enquiry ${enq.referenceCode}`}
+                        title="Delete enquiry"
+                        className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
       )}
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title={deleteTarget?.title || 'Delete Record'}
+        itemLabel={deleteTarget?.itemLabel || ''}
+        warningText={deleteTarget?.warningText}
+        deleting={deleting}
+        error={deleteError}
+        onCancel={() => {
+          if (!deleting) {
+            setDeleteTarget(null);
+            setDeleteError(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

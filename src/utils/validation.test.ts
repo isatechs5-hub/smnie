@@ -18,6 +18,7 @@ import {
   escapeCsvCell,
   buildCertificateFileUrl,
   formatFileSize,
+  parsePositiveIntId,
 } from './validation';
 
 test('admissionApplicationSchema rejects missing required fields and accepts valid data', () => {
@@ -213,3 +214,16 @@ test('buildCertificateFileUrl and formatFileSize produce deterministic outputs',
   assert.equal(formatFileSize(43008), '42 KB');
   assert.equal(formatFileSize(2.5 * 1024 * 1024), '2.50 MB');
 });
+
+test('parsePositiveIntId accepts positive integer IDs and rejects invalid or unsafe inputs', () => {
+  assert.equal(parsePositiveIntId('42'), 42);
+  assert.equal(parsePositiveIntId(7), 7);
+  assert.equal(parsePositiveIntId(' 105 '), 105);
+  assert.equal(parsePositiveIntId('0'), null);
+  assert.equal(parsePositiveIntId('-5'), null);
+  assert.equal(parsePositiveIntId('12.5'), null);
+  assert.equal(parsePositiveIntId('12; DROP TABLE students'), null);
+  assert.equal(parsePositiveIntId(''), null);
+  assert.equal(parsePositiveIntId(null), null);
+});
+

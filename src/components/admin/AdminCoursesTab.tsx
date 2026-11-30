@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { adminApiFetch } from '../../admin/adminApi';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
 export interface AdminCategory {
   id: number;
@@ -50,6 +51,9 @@ export const AdminCoursesTab: React.FC<Props> = ({ categories, courses, onRefres
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminCourse | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const openCreate = () => {
     setForm({ ...EMPTY_FORM, categoryId: categories[0]?.id || 1 });
@@ -114,9 +118,22 @@ export const AdminCoursesTab: React.FC<Props> = ({ categories, courses, onRefres
     }
   };
 
-  const handleArchive = async (id: number) => {
-    await adminApiFetch(`/api/admin/courses/${id}`, { method: 'DELETE' });
-    await onRefresh();
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await adminApiFetch(`/api/admin/courses/${deleteTarget.id}`, { method: 'DELETE' });
+      if (form.id === deleteTarget.id) {
+        setFormOpen(false);
+      }
+      setDeleteTarget(null);
+      await onRefresh();
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete course.');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -327,30 +344,50 @@ export const AdminCoursesTab: React.FC<Props> = ({ categories, courses, onRefres
                     {c.isActive ? 'Active' : 'Archived'}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(c)}
-                    className="px-2.5 py-1 text-xs font-semibold text-[#0B2241] border border-slate-300 rounded hover:border-[#0B2241]"
-                  >
-                    Edit
-                  </button>
-                  {c.isActive && (
+                <td className="py-3 px-4 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center justify-end gap-2">
                     <button
                       type="button"
-                      onClick={() => handleArchive(c.id)}
-                      aria-label={`Archive ${c.title}`}
-                      className="p-1.5 text-slate-500 hover:text-red-700 align-middle"
+                      onClick={() => openEdit(c)}
+                      className="px-2.5 py-1 text-xs font-semibold text-[#0B2241] border border-slate-300 rounded hover:border-[#0B2241]"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      Edit
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteError(null);
+                        setDeleteTarget(c);
+                      }}
+                      aria-label={`Delete course ${c.title}`}
+                      title={`Delete ${c.title}`}
+                      className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title="Delete Course"
+        itemLabel={deleteTarget ? `${deleteTarget.code} — ${deleteTarget.title}` : ''}
+        warningText="This permanently deletes the course from your live database and removes it from the public course catalog. Existing student enrollment records will keep their programme names."
+        deleting={deleting}
+        error={deleteError}
+        onCancel={() => {
+          if (!deleting) {
+            setDeleteTarget(null);
+            setDeleteError(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

@@ -72,6 +72,7 @@ import {
   generateReferenceNumber,
   maskStudentNameForPublicVerification,
   normalizeStudentLookupId,
+  parsePositiveIntId,
   quickStudentVerificationSchema,
   resultLookupSchema,
   slugify,
@@ -97,6 +98,27 @@ function resolveSafePrivateUploadPath(storedName: string): string | null {
   const resolved = path.resolve(baseDir, baseName);
   if (!resolved.startsWith(baseDir + path.sep)) return null;
   return resolved;
+}
+
+async function cleanupStoredFile(storedName: string | null | undefined): Promise<void> {
+  const value = String(storedName || '').trim();
+  if (!value) return;
+  if (parseHostzenStorageUri(value)) {
+    try {
+      await deleteFromHostzenStorage(value);
+    } catch (storageErr) {
+      console.error('Hostzens Storage cleanup warning:', storageErr);
+    }
+    return;
+  }
+  const safeFilePath = resolveSafePrivateUploadPath(value);
+  if (safeFilePath && fs.existsSync(safeFilePath)) {
+    try {
+      fs.unlinkSync(safeFilePath);
+    } catch {
+      // ignore local cleanup errors
+    }
+  }
 }
 
 // All application documents/images are uploaded directly into Hostzens.com Storage (niem-media)
@@ -1911,6 +1933,42 @@ router.patch('/admin/applications/:id', requireAdmin, async (req: AuthRequest, r
   }
 });
 
+router.delete('/admin/applications/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid application ID.' });
+
+    const [existing] = await db.select().from(applications).where(eq(applications.id, id));
+    if (!existing) return res.status(404).json({ error: 'Application not found.' });
+
+    const linkedDocs = await db
+      .select({ id: documents.id, storedName: documents.storedName })
+      .from(documents)
+      .where(eq(documents.applicationId, id));
+
+    await db.delete(documents).where(eq(documents.applicationId, id));
+    await db.delete(applications).where(eq(applications.id, id));
+
+    for (const doc of linkedDocs) {
+      await cleanupStoredFile(doc.storedName);
+    }
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_APPLICATION',
+      entityType: 'application',
+      entityId: existing.referenceNumber,
+      details: `Deleted application for ${existing.fullName} (${existing.courseName})`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete application error:', err);
+    return res.status(500).json({ error: 'Failed to delete application.' });
+  }
+});
+
 router.get('/admin/applications/export', requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
     const rows = await db.select().from(applications).orderBy(desc(applications.createdAt));
@@ -1993,6 +2051,32 @@ router.patch('/admin/enquiries/:id', requireAdmin, async (req: AuthRequest, res:
   } catch (err) {
     console.error('Enquiry update error:', err);
     return res.status(500).json({ error: 'Failed to update enquiry.' });
+  }
+});
+
+router.delete('/admin/enquiries/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid enquiry ID.' });
+
+    const [existing] = await db.select().from(enquiries).where(eq(enquiries.id, id));
+    if (!existing) return res.status(404).json({ error: 'Enquiry not found.' });
+
+    await db.delete(enquiries).where(eq(enquiries.id, id));
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_ENQUIRY',
+      entityType: existing.enquiryType === 'verification' ? 'verification_request' : 'enquiry',
+      entityId: existing.referenceCode,
+      details: `Deleted ${existing.enquiryType} record from ${existing.fullName}`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete enquiry error:', err);
+    return res.status(500).json({ error: 'Failed to delete enquiry.' });
   }
 });
 
@@ -2094,29 +2178,30 @@ router.patch('/admin/courses/:id', requireAdmin, async (req: AuthRequest, res: R
 
 router.delete('/admin/courses/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
-    const id = Number(req.params.id);
-    const [updated] = await db
-      .update(courses)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(courses.id, id))
-      .returning();
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid course ID.' });
 
-    if (!updated) return res.status(404).json({ error: 'Course not found.' });
+    const [existing] = await db.select().from(courses).where(eq(courses.id, id));
+    if (!existing) return res.status(404).json({ error: 'Course not found.' });
+
+    // Safely detach optional foreign keys so student & application history remains intact
+    await db.update(students).set({ courseId: null }).where(eq(students.courseId, id));
+    await db.update(applications).set({ courseId: null }).where(eq(applications.courseId, id));
+    await db.delete(courses).where(eq(courses.id, id));
 
     await recordAuditLog({
-      actorUserId: req.authUser!.id,
-      actorEmail: req.authUser!.email,
-      action: 'ARCHIVE_COURSE',
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_COURSE',
       entityType: 'course',
-      entityId: updated.code,
-      details: `Deactivated ${updated.title}`,
+      entityId: existing.code,
+      details: `Permanently deleted course ${existing.title}`,
       ipAddress: req.ip || '',
     });
 
-    return res.json({ ok: true });
+    return res.json({ ok: true, deletedId: id });
   } catch (err) {
     console.error('Delete course error:', err);
-    return res.status(500).json({ error: 'Unable to remove course.' });
+    return res.status(500).json({ error: 'Unable to delete course.' });
   }
 });
 
@@ -2538,6 +2623,52 @@ router.patch('/admin/students/:id', requireAdmin, async (req: AuthRequest, res: 
   }
 });
 
+router.delete('/admin/students/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid student ID.' });
+
+    const [existing] = await db.select().from(students).where(eq(students.id, id));
+    if (!existing) return res.status(404).json({ error: 'Student not found.' });
+
+    const linkedCerts = await db
+      .select({ id: studentCertificates.id, storedName: studentCertificates.storedName })
+      .from(studentCertificates)
+      .where(eq(studentCertificates.studentId, id));
+
+    const linkedDocs = await db
+      .select({ id: documents.id, storedName: documents.storedName })
+      .from(documents)
+      .where(eq(documents.studentId, id));
+
+    await db.delete(studentCertificates).where(eq(studentCertificates.studentId, id));
+    await db.delete(examinationResults).where(eq(examinationResults.studentId, id));
+    await db.delete(documents).where(eq(documents.studentId, id));
+    await db.delete(students).where(eq(students.id, id));
+
+    for (const cert of linkedCerts) {
+      await cleanupStoredFile(cert.storedName);
+    }
+    for (const doc of linkedDocs) {
+      await cleanupStoredFile(doc.storedName);
+    }
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_STUDENT',
+      entityType: 'student',
+      entityId: existing.enrollmentNumber,
+      details: `Deleted student ${existing.fullName} (${linkedCerts.length} certificates cleaned up)`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete student error:', err);
+    return res.status(500).json({ error: 'Failed to delete student record.' });
+  }
+});
+
 // --- Results Management ---
 router.get('/admin/results', requireAdmin, async (_req: AuthRequest, res: Response) => {
   try {
@@ -2661,6 +2792,35 @@ router.patch('/admin/results/:id', requireAdmin, async (req: AuthRequest, res: R
   }
 });
 
+router.delete('/admin/results/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid result ID.' });
+
+    const [existing] = await db
+      .select()
+      .from(examinationResults)
+      .where(eq(examinationResults.id, id));
+    if (!existing) return res.status(404).json({ error: 'Examination result not found.' });
+
+    await db.delete(examinationResults).where(eq(examinationResults.id, id));
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_EXAM_RESULT',
+      entityType: 'examination_result',
+      entityId: `${existing.enrollmentNumber} (${existing.termLabel})`,
+      details: `Deleted result ${existing.gradeOrStatus} (${existing.percentageOrScore})`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete result error:', err);
+    return res.status(500).json({ error: 'Failed to delete examination result.' });
+  }
+});
+
 // --- Content, Announcements & Accreditations Management ---
 router.get('/admin/announcements', requireAdmin, async (_req: AuthRequest, res: Response) => {
   const rows = await db
@@ -2717,9 +2877,29 @@ router.post('/admin/announcements', requireAdmin, async (req: AuthRequest, res: 
 });
 
 router.delete('/admin/announcements/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
-  const id = Number(req.params.id);
-  await db.delete(announcements).where(eq(announcements.id, id));
-  return res.json({ ok: true });
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid announcement ID.' });
+
+    const [existing] = await db.select().from(announcements).where(eq(announcements.id, id));
+    if (!existing) return res.status(404).json({ error: 'Announcement not found.' });
+
+    await db.delete(announcements).where(eq(announcements.id, id));
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_ANNOUNCEMENT',
+      entityType: 'announcement',
+      entityId: existing.slug,
+      details: `Deleted announcement: ${existing.title}`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete announcement error:', err);
+    return res.status(500).json({ error: 'Failed to delete announcement.' });
+  }
 });
 
 router.patch('/admin/accreditations/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
@@ -2768,6 +2948,35 @@ router.patch('/admin/accreditations/:id', requireAdmin, async (req: AuthRequest,
   }
 });
 
+router.delete('/admin/accreditations/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid accreditation ID.' });
+
+    const [existing] = await db
+      .select()
+      .from(accreditationRecords)
+      .where(eq(accreditationRecords.id, id));
+    if (!existing) return res.status(404).json({ error: 'Accreditation record not found.' });
+
+    await db.delete(accreditationRecords).where(eq(accreditationRecords.id, id));
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_ACCREDITATION',
+      entityType: 'accreditation',
+      entityId: existing.code,
+      details: `Deleted accreditation record: ${existing.bodyName}`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete accreditation error:', err);
+    return res.status(500).json({ error: 'Failed to delete accreditation record.' });
+  }
+});
+
 router.patch('/admin/site-settings', requireAdmin, async (req: AuthRequest, res: Response) => {
   try {
     const updates = req.body?.settings as Record<string, string> | undefined;
@@ -2796,6 +3005,48 @@ router.patch('/admin/site-settings', requireAdmin, async (req: AuthRequest, res:
   } catch (err) {
     console.error('Site settings update error:', err);
     return res.status(500).json({ error: 'Failed to save institutional settings.' });
+  }
+});
+
+router.delete('/admin/site-settings/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid setting ID.' });
+
+    const [existing] = await db.select().from(siteSettings).where(eq(siteSettings.id, id));
+    if (!existing) return res.status(404).json({ error: 'Site setting not found.' });
+
+    await db.delete(siteSettings).where(eq(siteSettings.id, id));
+
+    await recordAuditLog({
+      actorEmail: req.adminUser?.email || req.authUser?.email || 'admin@smnie.in',
+      action: 'DELETE_SITE_SETTING',
+      entityType: 'site_settings',
+      entityId: existing.key,
+      details: `Deleted site setting: ${existing.label}`,
+      ipAddress: req.ip || '',
+    });
+
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete site setting error:', err);
+    return res.status(500).json({ error: 'Failed to delete site setting.' });
+  }
+});
+
+router.delete('/admin/audit-logs/:id', requireAdmin, async (req: AuthRequest, res: Response) => {
+  try {
+    const id = parsePositiveIntId(req.params.id);
+    if (!id) return res.status(400).json({ error: 'Invalid audit log ID.' });
+
+    const [existing] = await db.select().from(auditLogs).where(eq(auditLogs.id, id));
+    if (!existing) return res.status(404).json({ error: 'Audit log entry not found.' });
+
+    await db.delete(auditLogs).where(eq(auditLogs.id, id));
+    return res.json({ ok: true, deletedId: id });
+  } catch (err) {
+    console.error('Delete audit log error:', err);
+    return res.status(500).json({ error: 'Failed to delete audit log entry.' });
   }
 });
 

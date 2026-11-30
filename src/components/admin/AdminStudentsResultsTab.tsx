@@ -23,6 +23,7 @@ import {
 } from '../../admin/adminApi';
 import { validateCertificateUploadFile } from '../../utils/validation';
 import { CertificateFileUploader } from './CertificateFileUploader';
+import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import { StudentCertificateUploadModal } from './StudentCertificateUploadModal';
 
 export interface AdminStudent {
@@ -163,6 +164,19 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+
+  // Confirm Delete Modal State (Students, Exam Results, Certificates, Verification Requests)
+  const [deleteTarget, setDeleteTarget] = useState<{
+    kind: 'student' | 'result' | 'certificate' | 'verification';
+    id: number;
+    title: string;
+    itemLabel: string;
+    warningText: string;
+    endpoint: string;
+    successText: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     if (students.length > 0) {
@@ -434,21 +448,81 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
     }
   };
 
-  const handleDeleteCertificate = async (cert: AdminCertificate) => {
+  const requestDeleteStudent = (st: AdminStudent) => {
+    setDeleteError(null);
+    setDeleteTarget({
+      kind: 'student',
+      id: st.id,
+      title: 'Delete Student Record',
+      itemLabel: `${st.fullName} (${st.enrollmentNumber})`,
+      warningText:
+        'Deleting this student permanently removes their enrollment record, linked examination results, and uploaded certificates from the live database and storage.',
+      endpoint: `/api/admin/students/${st.id}`,
+      successText: `Deleted student ${st.fullName} (${st.enrollmentNumber}) from live database.`,
+    });
+  };
+
+  const requestDeleteResult = (r: AdminResult) => {
+    setDeleteError(null);
+    setDeleteTarget({
+      kind: 'result',
+      id: r.id,
+      title: 'Delete Examination Result',
+      itemLabel: `${r.enrollmentNumber} — ${r.termLabel} (${r.gradeOrStatus})`,
+      warningText:
+        'This examination result will be permanently removed from the live database and will no longer appear in student result lookups.',
+      endpoint: `/api/admin/results/${r.id}`,
+      successText: `Deleted examination result for ${r.enrollmentNumber} (${r.termLabel}).`,
+    });
+  };
+
+  const requestDeleteCertificate = (cert: AdminCertificate) => {
+    setDeleteError(null);
+    setDeleteTarget({
+      kind: 'certificate',
+      id: cert.id,
+      title: 'Delete Student Certificate',
+      itemLabel: `${cert.certificateNumber} (${cert.studentName})`,
+      warningText:
+        'This certificate record and its stored file will be permanently deleted from the live database and Hostzens Storage.',
+      endpoint: `/api/admin/certificates/${cert.id}`,
+      successText: `Removed certificate ${cert.certificateNumber} from registry.`,
+    });
+  };
+
+  const requestDeleteVerification = (v: AdminVerificationLog) => {
+    setDeleteError(null);
+    setDeleteTarget({
+      kind: 'verification',
+      id: v.id,
+      title: 'Delete Verification Request',
+      itemLabel: `${v.referenceCode} (${v.fullName})`,
+      warningText: 'This verification request log will be permanently removed from the live database.',
+      endpoint: `/api/admin/enquiries/${v.id}`,
+      successText: `Deleted verification request ${v.referenceCode}.`,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
     setFeedback(null);
     try {
-      await adminApiFetch(`/api/admin/certificates/${cert.id}`, { method: 'DELETE' });
-      if (previewCert?.id === cert.id) closePreview();
-      setFeedback({
-        type: 'ok',
-        text: `Removed certificate ${cert.certificateNumber} from registry.`,
-      });
+      await adminApiFetch(deleteTarget.endpoint, { method: 'DELETE' });
+      if (deleteTarget.kind === 'certificate' && previewCert?.id === deleteTarget.id) {
+        closePreview();
+      }
+      if (deleteTarget.kind === 'student' && uploadTargetStudent?.id === deleteTarget.id) {
+        setUploadTargetStudent(null);
+      }
+      setFeedback({ type: 'ok', text: deleteTarget.successText });
+      setDeleteTarget(null);
       await onRefresh();
     } catch (err) {
-      setFeedback({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Unable to delete certificate.',
-      });
+      setDeleteError(err instanceof Error ? err.message : 'Unable to delete record.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -949,7 +1023,7 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                   <th className="py-3 px-4 font-semibold">Standing</th>
                   <th className="py-3 px-4 font-semibold">Verification Status</th>
                   <th className="py-3 px-4 font-semibold">Certificate &amp; Hostzens Storage</th>
-                  <th className="py-3 px-4 font-semibold text-right">Upload Certificate</th>
+                  <th className="py-3 px-4 font-semibold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -1079,15 +1153,26 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                         )}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => setUploadTargetStudent(st)}
-                          aria-label={`Upload certificate for ${st.enrollmentNumber}`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0B2241] hover:bg-[#133562] rounded transition-colors"
-                        >
-                          <Upload className="w-3.5 h-3.5 text-[#CFA756]" aria-hidden="true" />
-                          <span>{primaryCert ? 'Add Certificate' : 'Upload Certificate'}</span>
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setUploadTargetStudent(st)}
+                            aria-label={`Upload certificate for ${st.enrollmentNumber}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0B2241] hover:bg-[#133562] rounded transition-colors"
+                          >
+                            <Upload className="w-3.5 h-3.5 text-[#CFA756]" aria-hidden="true" />
+                            <span>{primaryCert ? 'Add Certificate' : 'Upload Certificate'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => requestDeleteStudent(st)}
+                            aria-label={`Delete student ${st.enrollmentNumber}`}
+                            title={`Delete ${st.fullName}`}
+                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1107,51 +1192,71 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                 <th className="py-3 px-4 font-semibold">Term &amp; Score</th>
                 <th className="py-3 px-4 font-semibold">Published</th>
                 <th className="py-3 px-4 font-semibold">Download Authorized</th>
+                <th className="py-3 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {results.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/70">
-                  <td className="py-3 px-4">
-                    <div className="font-mono text-[#0B2241]">{r.enrollmentNumber}</div>
-                    <div className="text-slate-500">{r.studentName}</div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <div className="font-semibold text-slate-900">
-                      {r.termLabel} — {r.gradeOrStatus}
-                    </div>
-                    <div className="text-slate-500">
-                      {r.percentageOrScore} · {r.examMode}
-                    </div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleResult(r, 'isPublished')}
-                      className={`px-3 py-1 rounded font-semibold border ${
-                        r.isPublished
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-slate-50 text-slate-600 border-slate-300'
-                      }`}
-                    >
-                      {r.isPublished ? 'Published' : 'Unpublished'}
-                    </button>
-                  </td>
-                  <td className="py-3 px-4">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleResult(r, 'allowDownload')}
-                      className={`px-3 py-1 rounded font-semibold border ${
-                        r.allowDownload
-                          ? 'bg-[#F7F0DF] text-[#0B2241] border-[#B68B3A]'
-                          : 'bg-slate-50 text-slate-600 border-slate-300'
-                      }`}
-                    >
-                      {r.allowDownload ? 'Allowed' : 'Restricted'}
-                    </button>
+              {results.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-8 px-4 text-center text-slate-500">
+                    No examination results recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                results.map((r) => (
+                  <tr key={r.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4">
+                      <div className="font-mono text-[#0B2241]">{r.enrollmentNumber}</div>
+                      <div className="text-slate-500">{r.studentName}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-semibold text-slate-900">
+                        {r.termLabel} — {r.gradeOrStatus}
+                      </div>
+                      <div className="text-slate-500">
+                        {r.percentageOrScore} · {r.examMode}
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleResult(r, 'isPublished')}
+                        className={`px-3 py-1 rounded font-semibold border ${
+                          r.isPublished
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            : 'bg-slate-50 text-slate-600 border-slate-300'
+                        }`}
+                      >
+                        {r.isPublished ? 'Published' : 'Unpublished'}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleResult(r, 'allowDownload')}
+                        className={`px-3 py-1 rounded font-semibold border ${
+                          r.allowDownload
+                            ? 'bg-[#F7F0DF] text-[#0B2241] border-[#B68B3A]'
+                            : 'bg-slate-50 text-slate-600 border-slate-300'
+                        }`}
+                      >
+                        {r.allowDownload ? 'Allowed' : 'Restricted'}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => requestDeleteResult(r)}
+                        aria-label={`Delete result ${r.enrollmentNumber} ${r.termLabel}`}
+                        title="Delete examination result"
+                        className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -1272,9 +1377,10 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteCertificate(cert)}
+                            onClick={() => requestDeleteCertificate(cert)}
                             aria-label={`Delete certificate ${cert.certificateNumber}`}
-                            className="p-1.5 text-slate-400 hover:text-red-700"
+                            title="Delete certificate"
+                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -1306,11 +1412,12 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                       <th className="py-2.5 px-4 font-semibold">Requester</th>
                       <th className="py-2.5 px-4 font-semibold">Lookup Details</th>
                       <th className="py-2.5 px-4 font-semibold">Status</th>
+                      <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {verifications.map((v) => (
-                      <tr key={v.id}>
+                      <tr key={v.id} className="hover:bg-slate-50/70">
                         <td className="py-2.5 px-4 font-mono text-[#0B2241] whitespace-nowrap">
                           {v.referenceCode}
                         </td>
@@ -1324,6 +1431,17 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                         </td>
                         <td className="py-2.5 px-4 uppercase font-semibold text-slate-700 whitespace-nowrap">
                           {v.status.replace('_', ' ')}
+                        </td>
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => requestDeleteVerification(v)}
+                            aria-label={`Delete verification request ${v.referenceCode}`}
+                            title="Delete verification request"
+                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -1424,6 +1542,22 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
           });
           await onRefresh();
         }}
+      />
+
+      <ConfirmDeleteModal
+        open={Boolean(deleteTarget)}
+        title={deleteTarget?.title || 'Delete Record'}
+        itemLabel={deleteTarget?.itemLabel || ''}
+        warningText={deleteTarget?.warningText}
+        deleting={deleting}
+        error={deleteError}
+        onCancel={() => {
+          if (!deleting) {
+            setDeleteTarget(null);
+            setDeleteError(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );
