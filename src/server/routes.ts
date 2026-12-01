@@ -37,7 +37,6 @@ import {
   ensureWebsiteMediaInHostzenStorage,
   formatHostzenStorageUri,
   getHostzenStorageObjectUrl,
-  migrateLegacyCertificatesToHostzenStorage,
   parseHostzenStorageUri,
   uploadToHostzenStorage,
 } from '../db/hostzenStorage.ts';
@@ -310,11 +309,6 @@ router.get('/health', async (_req: Request, res: Response) => {
 router.use(async (_req, res, next) => {
   try {
     await ensureSeeded();
-    // Kick off non-blocking idempotent sync of website images & legacy certificates into Hostzens Storage
-    if (isHostzenConfigured()) {
-      ensureWebsiteMediaInHostzenStorage().catch(() => {});
-      migrateLegacyCertificatesToHostzenStorage().catch(() => {});
-    }
     next();
   } catch (err) {
     console.error('Database initialization failed:', err);
@@ -1853,6 +1847,145 @@ router.get('/admin/overview', requireAdmin, async (_req: AuthRequest, res: Respo
   } catch (err) {
     console.error('Admin overview error:', err);
     return res.status(500).json({ error: 'Unable to load admin overview.' });
+  }
+});
+
+// Consolidated Admin Dashboard Bootstrap (1 request instead of 10 parallel cold-start bursts)
+router.get('/admin/dashboard-data', requireAdmin, async (_req: AuthRequest, res: Response) => {
+  try {
+    // Batch 1: Core operational records
+    const [allApps, allDocs, allEnqs, cats] = await Promise.all([
+      db.select().from(applications).orderBy(desc(applications.createdAt)),
+      db.select().from(documents),
+      db.select().from(enquiries).orderBy(desc(enquiries.createdAt)),
+      db.select().from(courseCategories).orderBy(courseCategories.sortOrder),
+    ]);
+
+    // Batch 2: Academic & student records
+    const [courseRows, studentRows, resultRows, certRows] = await Promise.all([
+      db
+        .select({
+          id: courses.id,
+          slug: courses.slug,
+          code: courses.code,
+          title: courses.title,
+          categoryId: courses.categoryId,
+          categoryName: courseCategories.name,
+          level: courses.level,
+          duration: courses.duration,
+          learningMode: courses.learningMode,
+          eligibility: courses.eligibility,
+          feesNote: courses.feesNote,
+          summary: courses.summary,
+          curriculumOutline: courses.curriculumOutline,
+          isActive: courses.isActive,
+        })
+        .from(courses)
+        .innerJoin(courseCategories, eq(courses.categoryId, courseCategories.id))
+        .orderBy(desc(courses.createdAt)),
+      db.select().from(students).orderBy(desc(students.createdAt)),
+      db
+        .select({
+          id: examinationResults.id,
+          studentId: examinationResults.studentId,
+          enrollmentNumber: examinationResults.enrollmentNumber,
+          studentName: students.fullName,
+          termLabel: examinationResults.termLabel,
+          programmeName: examinationResults.programmeName,
+          examMode: examinationResults.examMode,
+          gradeOrStatus: examinationResults.gradeOrStatus,
+          percentageOrScore: examinationResults.percentageOrScore,
+          remarks: examinationResults.remarks,
+          isPublished: examinationResults.isPublished,
+          allowDownload: examinationResults.allowDownload,
+          publishedAt: examinationResults.publishedAt,
+        })
+        .from(examinationResults)
+        .innerJoin(students, eq(examinationResults.studentId, students.id))
+        .orderBy(desc(examinationResults.createdAt)),
+      db
+        .select({
+          id: studentCertificates.id,
+          studentId: studentCertificates.studentId,
+          enrollmentNumber: studentCertificates.enrollmentNumber,
+          studentName: students.fullName,
+          programmeName: students.programmeName,
+          certificateNumber: studentCertificates.certificateNumber,
+          title: studentCertificates.title,
+          issueDate: studentCertificates.issueDate,
+          verificationStatus: studentCertificates.verificationStatus,
+          originalName: studentCertificates.originalName,
+          storedName: studentCertificates.storedName,
+          mimeType: studentCertificates.mimeType,
+          sizeBytes: studentCertificates.sizeBytes,
+          isPublicViewable: studentCertificates.isPublicViewable,
+          uploadedByAdminEmail: studentCertificates.uploadedByAdminEmail,
+          remarks: studentCertificates.remarks,
+          createdAt: studentCertificates.createdAt,
+        })
+        .from(studentCertificates)
+        .innerJoin(students, eq(studentCertificates.studentId, students.id))
+        .orderBy(desc(studentCertificates.createdAt)),
+    ]);
+
+    // Batch 3: Content, settings & audit logs
+    const [annRows, accRows, settingRows, recentLogs] = await Promise.all([
+      db.select().from(announcements).orderBy(desc(announcements.publishedDate)),
+      db.select().from(accreditationRecords).orderBy(accreditationRecords.sortOrder),
+      db.select().from(siteSettings),
+      db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(12),
+    ]);
+
+    const docsByApp: Record<number, typeof allDocs> = {};
+    for (const d of allDocs) {
+      if (d.applicationId) {
+        if (!docsByApp[d.applicationId]) docsByApp[d.applicationId] = [];
+        docsByApp[d.applicationId].push(d);
+      }
+    }
+
+    const enrichedApps = allApps.map((a) => ({
+      ...a,
+      documents: docsByApp[a.id] || [],
+    }));
+
+    const verificationLogs = allEnqs
+      .filter((e) => e.enquiryType === 'verification')
+      .slice(0, 50);
+
+    const overview = {
+      stats: {
+        totalApplications: allApps.length,
+        pendingApplications: allApps.filter(
+          (a) => a.status === 'pending' || a.status === 'under_review'
+        ).length,
+        approvedApplications: allApps.filter((a) => a.status === 'approved').length,
+        rejectedApplications: allApps.filter((a) => a.status === 'rejected').length,
+        newEnquiries: allEnqs.filter((e) => e.status === 'new').length,
+        totalCourses: courseRows.length,
+        totalStudents: studentRows.length,
+      },
+      recentApplications: enrichedApps.slice(0, 6),
+      recentActivities: recentLogs,
+    };
+
+    return res.json({
+      overview,
+      applications: enrichedApps,
+      enquiries: allEnqs,
+      categories: cats,
+      courses: courseRows,
+      students: studentRows,
+      results: resultRows,
+      certificates: certRows,
+      verifications: verificationLogs,
+      announcements: annRows,
+      accreditations: accRows,
+      settings: settingRows,
+    });
+  } catch (err) {
+    console.error('Admin dashboard data error:', err);
+    return res.status(500).json({ error: 'Unable to load administration dashboard data.' });
   }
 });
 

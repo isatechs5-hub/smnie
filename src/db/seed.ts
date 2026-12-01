@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
+import { markHostzenSchemaReady } from './hostzen.ts';
 import { db, ensureDatabaseSchema } from './index.ts';
 import {
   accreditationRecords,
@@ -34,8 +35,26 @@ export async function ensureSeeded(): Promise<void> {
 }
 
 async function runSeed(): Promise<void> {
+  // Fast-path: 1 lightweight read-only probe. If roles already exists and has data,
+  // both schema and initial seed are already live — skip DDL and seed writes completely
+  // (keeps Vercel cold starts ~150ms and prevents deleted records from reappearing).
+  try {
+    const existingRoles = await db.select({ id: roles.id }).from(roles).limit(1);
+    if (existingRoles.length > 0) {
+      markHostzenSchemaReady();
+      return;
+    }
+  } catch {
+    // Table does not exist yet on a fresh database — fall through to bootstrap below
+  }
+
   // 0. Ensure PostgreSQL schema tables exist (Hostzens HTTP or direct DATABASE_URL)
   await ensureDatabaseSchema();
+
+  const postSchemaRoles = await db.select({ id: roles.id }).from(roles).limit(1);
+  if (postSchemaRoles.length > 0) {
+    return;
+  }
 
   // 1. Seed Roles
   const roleSeeds = [

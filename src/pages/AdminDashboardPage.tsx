@@ -78,6 +78,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [accreditations, setAccreditations] = useState<AdminAccreditation[]>([]);
   const [settings, setSettings] = useState<AdminSettingItem[]>([]);
   const [dataLoading, setDataLoading] = useState(false);
+  const [dataError, setDataError] = useState<string | null>(null);
   const [overviewDeleteTarget, setOverviewDeleteTarget] = useState<{
     title: string;
     itemLabel: string;
@@ -89,35 +90,40 @@ export const AdminDashboardPage: React.FC = () => {
 
   const loadAllAdminData = useCallback(async () => {
     setDataLoading(true);
+    setDataError(null);
     try {
-      const [ov, apps, enqs, crs, sts, res, certs, anns, accs, sets] = await Promise.all([
-        adminApiFetch<OverviewResponse>('/api/admin/overview'),
-        adminApiFetch<{ applications: AdminApplication[] }>('/api/admin/applications'),
-        adminApiFetch<{ enquiries: AdminEnquiry[] }>('/api/admin/enquiries'),
-        adminApiFetch<{ categories: AdminCategory[]; courses: AdminCourse[] }>('/api/admin/courses'),
-        adminApiFetch<{ students: AdminStudent[] }>('/api/admin/students'),
-        adminApiFetch<{ results: AdminResult[] }>('/api/admin/results'),
-        adminApiFetch<{
-          certificates: AdminCertificate[];
-          verifications: AdminVerificationLog[];
-        }>('/api/admin/certificates'),
-        adminApiFetch<{ announcements: AdminAnnouncement[] }>('/api/admin/announcements'),
-        adminApiFetch<{ records: AdminAccreditation[] }>('/api/accreditations'),
-        adminApiFetch<{ items: AdminSettingItem[] }>('/api/site-settings'),
-      ]);
-      setOverview(ov);
-      setApplications(apps.applications);
-      setEnquiries(enqs.enquiries);
-      setCategories(crs.categories);
-      setCourses(crs.courses);
-      setStudents(sts.students);
-      setResults(res.results);
-      setCertificates(certs.certificates);
-      setVerifications(certs.verifications);
-      setAnnouncements(anns.announcements);
-      setAccreditations(accs.records);
-      setSettings(sets.items);
+      const data = await adminApiFetch<{
+        overview: OverviewResponse;
+        applications: AdminApplication[];
+        enquiries: AdminEnquiry[];
+        categories: AdminCategory[];
+        courses: AdminCourse[];
+        students: AdminStudent[];
+        results: AdminResult[];
+        certificates: AdminCertificate[];
+        verifications: AdminVerificationLog[];
+        announcements: AdminAnnouncement[];
+        accreditations: AdminAccreditation[];
+        settings: AdminSettingItem[];
+      }>('/api/admin/dashboard-data');
+      setOverview(data.overview);
+      setApplications(data.applications);
+      setEnquiries(data.enquiries);
+      setCategories(data.categories);
+      setCourses(data.courses);
+      setStudents(data.students);
+      setResults(data.results);
+      setCertificates(data.certificates);
+      setVerifications(data.verifications);
+      setAnnouncements(data.announcements);
+      setAccreditations(data.accreditations);
+      setSettings(data.settings);
     } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Unable to load administration data. Please retry shortly.';
+      setDataError(msg);
       console.error('Admin data load failed:', err);
     } finally {
       setDataLoading(false);
@@ -270,6 +276,22 @@ export const AdminDashboardPage: React.FC = () => {
           </header>
 
           <main className="p-6 max-w-6xl w-full space-y-6">
+            {dataError && (
+              <div
+                role="alert"
+                className="bg-red-50 border border-red-200 text-red-900 rounded-md px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+              >
+                <span>{dataError}</span>
+                <button
+                  type="button"
+                  onClick={loadAllAdminData}
+                  className="px-3 py-1 font-semibold bg-white border border-red-300 text-red-900 rounded hover:bg-red-100"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
             {tab === 'verification' && (
               <AdminStudentVerificationTab
                 students={students}

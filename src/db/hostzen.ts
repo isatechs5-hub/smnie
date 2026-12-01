@@ -457,6 +457,14 @@ export function isHostzenConfigured(
   return Boolean(cfg.projectId && cfg.apiKey);
 }
 
+const TRANSIENT_HTTP_STATUSES = new Set([429, 502, 503, 504]);
+const TRANSIENT_SQL_ERROR_RE =
+  /tuple concurrently updated|deadlock detected|could not serialize|too many connections|temporarily unavailable|ECONNRESET|ETIMEDOUT|fetch failed/i;
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export async function executeHostzenSql(query: string): Promise<HostzenSqlResponse> {
   const { apiUrl, projectId, apiKey } = resolveHostzenConfig();
 
@@ -466,29 +474,67 @@ export async function executeHostzenSql(query: string): Promise<HostzenSqlRespon
     );
   }
 
-  const res = await fetch(`${apiUrl}/sql/query`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      apikey: apiKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ projectId, query }),
-  });
+  const maxAttempts = 3;
+  let lastError: Error | null = null;
 
-  const text = await res.text();
-  let data: HostzenSqlResponse;
-  try {
-    data = JSON.parse(text) as HostzenSqlResponse;
-  } catch {
-    throw new Error(`Hostzens SQL API returned non-JSON (${res.status}): ${text.slice(0, 200)}`);
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(`${apiUrl}/sql/query`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          apikey: apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ projectId, query }),
+        signal: AbortSignal.timeout(8500),
+      });
+
+      const text = await res.text();
+      let data: HostzenSqlResponse;
+      try {
+        data = JSON.parse(text) as HostzenSqlResponse;
+      } catch {
+        const err = new Error(
+          `Hostzens SQL API returned non-JSON (${res.status}): ${text.slice(0, 200)}`
+        );
+        if (attempt < maxAttempts && TRANSIENT_HTTP_STATUSES.has(res.status)) {
+          lastError = err;
+          await sleepMs(attempt * 300);
+          continue;
+        }
+        throw err;
+      }
+
+      if (!res.ok || data.error) {
+        const errMsg = `Hostzens SQL error (${res.status}): ${data.error || text.slice(0, 200)}`;
+        const isTransient =
+          TRANSIENT_HTTP_STATUSES.has(res.status) || TRANSIENT_SQL_ERROR_RE.test(errMsg);
+        if (attempt < maxAttempts && isTransient) {
+          lastError = new Error(errMsg);
+          await sleepMs(attempt * 300);
+          continue;
+        }
+        throw new Error(errMsg);
+      }
+
+      return data;
+    } catch (err) {
+      const normalized = err instanceof Error ? err : new Error(String(err));
+      const isTimeoutOrTransient =
+        normalized.name === 'TimeoutError' ||
+        normalized.name === 'AbortError' ||
+        TRANSIENT_SQL_ERROR_RE.test(normalized.message);
+      if (attempt < maxAttempts && isTimeoutOrTransient) {
+        lastError = normalized;
+        await sleepMs(attempt * 300);
+        continue;
+      }
+      throw normalized;
+    }
   }
 
-  if (!res.ok || data.error) {
-    throw new Error(`Hostzens SQL error (${res.status}): ${data.error || text.slice(0, 200)}`);
-  }
-
-  return data;
+  throw lastError || new Error('Hostzens SQL request failed after retries.');
 }
 
 /**
@@ -826,21 +872,50 @@ BEGIN
 END $$;
 `;
 
+const CORE_SCHEMA_CHECK_SQL = `
+SELECT COUNT(*)::int AS cnt
+FROM pg_tables
+WHERE schemaname = current_schema()
+  AND tablename IN (
+    'roles', 'users', 'course_categories', 'courses', 'students',
+    'applications', 'documents', 'enquiries', 'examination_results',
+    'announcements', 'accreditation_records', 'site_settings',
+    'notifications', 'audit_logs', 'admin_users', 'admin_sessions',
+    'student_certificates'
+  );
+`;
+
+export function markHostzenSchemaReady(): void {
+  schemaReady = true;
+}
+
 /**
- * Idempotently creates all 14 NIEM PostgreSQL tables inside the linked
- * Hostzens.com project schema on first database access.
+ * Idempotently verifies or creates all 17 SMNIE PostgreSQL tables inside the
+ * linked Hostzens.com project schema on first database access.
+ * Uses a fast read-only check first so serverless cold starts never acquire
+ * concurrent ACCESS EXCLUSIVE DDL locks when tables are already provisioned.
  */
 export async function ensureHostzenSchema(): Promise<void> {
   if (!isHostzenConfigured() || schemaReady) return;
   if (!schemaReadyPromise) {
-    schemaReadyPromise = executeHostzenSql(NIEM_SCHEMA_DDL)
-      .then(() => {
-        schemaReady = true;
-      })
-      .catch((err) => {
-        schemaReadyPromise = null;
-        throw err;
-      });
+    schemaReadyPromise = (async () => {
+      try {
+        const check = await executeHostzenSql(CORE_SCHEMA_CHECK_SQL);
+        const rawCnt = check.rows?.[0]?.cnt;
+        const cnt = typeof rawCnt === 'number' ? rawCnt : Number(rawCnt || 0);
+        if (cnt >= 17) {
+          schemaReady = true;
+          return;
+        }
+      } catch {
+        // Fall through to full DDL bootstrap if check fails on an uninitialized schema
+      }
+      await executeHostzenSql(NIEM_SCHEMA_DDL);
+      schemaReady = true;
+    })().catch((err) => {
+      schemaReadyPromise = null;
+      throw err;
+    });
   }
   return schemaReadyPromise;
 }

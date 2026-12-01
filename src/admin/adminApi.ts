@@ -52,11 +52,22 @@ export async function adminApiFetch<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(path, {
+  const method = String(options.method || 'GET').toUpperCase();
+  const isRetryableGet = method === 'GET';
+  let res = await fetch(path, {
     ...options,
     credentials: 'include',
     headers,
   });
+
+  if (isRetryableGet && (res.status === 502 || res.status === 503 || res.status === 504)) {
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    res = await fetch(path, {
+      ...options,
+      credentials: 'include',
+      headers,
+    });
+  }
 
   if (res.status === 401) {
     if (!opts?.suppressExpiredRedirect) {
