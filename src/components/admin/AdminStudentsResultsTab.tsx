@@ -355,7 +355,7 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
     if (!certFile) {
       setFeedback({
         type: 'err',
-        text: 'Please choose a certificate file (PDF, JPG, PNG, or WEBP up to 5 MB).',
+        text: 'Please choose a certificate file (PDF up to 4 MB, or JPG, PNG, WEBP image).',
       });
       return;
     }
@@ -722,7 +722,7 @@ export const AdminStudentsResultsTab: React.FC<Props> = ({
                 setNewStudentCertFile(f);
                 setNewStudentProgress(null);
               }}
-              label="Optional Certificate File (PDF, JPG, PNG, WEBP — max 5 MB)"
+              label="Optional Certificate File (PDF up to 4 MB · Images auto-optimized)"
               targetPathHint={
                 newStudent.enrollmentNumber.trim()
                   ? `niem-media/certificates/${newStudent.enrollmentNumber.trim().toUpperCase()}`

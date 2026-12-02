@@ -41,7 +41,9 @@ export async function apiFetch<T = unknown>(
     const message =
       typeof data === 'object' && data && 'error' in data
         ? String((data as { error: unknown }).error)
-        : `Request failed with status ${res.status}`;
+        : res.status === 413
+          ? 'File is too large for upload (max 4 MB). Please compress the PDF or upload a JPG/PNG image.'
+          : `Request failed with status ${res.status}`;
     throw new Error(message);
   }
 

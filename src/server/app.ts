@@ -117,6 +117,13 @@ export function createApiApp(options: CreateApiAppOptions = {}): Express {
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     console.error('Unhandled API error:', err);
     if (res.headersSent) return;
+    if (err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({
+        error:
+          'File is too large for upload (max 4 MB). Please compress the PDF or upload a JPG/PNG image.',
+      });
+      return;
+    }
     res.status(500).json({ error: 'Internal server error.' });
   });
 

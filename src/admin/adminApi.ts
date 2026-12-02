@@ -82,7 +82,10 @@ export async function adminApiFetch<T>(
 
   const contentType = res.headers.get('content-type') || '';
   if (!res.ok) {
-    let errorMessage = `Request failed (${res.status})`;
+    let errorMessage =
+      res.status === 413
+        ? 'File is too large for upload (max 4 MB). Please compress the PDF or upload a JPG/PNG image.'
+        : `Request failed (${res.status})`;
     if (contentType.includes('application/json')) {
       const data = await res.json().catch(() => null);
       if (data?.error) errorMessage = data.error;
@@ -243,12 +246,11 @@ export function adminApiUploadWithProgress<T>(
       }
 
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(
-          new AdminApiError(
-            parsed?.error || `Certificate upload failed (${xhr.status}).`,
-            xhr.status
-          )
-        );
+        const fallbackMessage =
+          xhr.status === 413
+            ? 'File is too large for upload (max 4 MB). Please compress the PDF or upload a JPG/PNG image.'
+            : `Certificate upload failed (${xhr.status}).`;
+        reject(new AdminApiError(parsed?.error || fallbackMessage, xhr.status));
         return;
       }
 

@@ -7,8 +7,9 @@ export const ALLOWED_UPLOAD_MIME_TYPES = [
   'image/webp',
 ] as const;
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
-export const MAX_CERT_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB for Hostzens Storage persisted certificates
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (stays safely under Vercel's 4.5 MB serverless body limit)
+export const MAX_CERT_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB for Hostzens Storage persisted certificates
+export const MAX_CLIENT_IMAGE_PICK_BYTES = 20 * 1024 * 1024; // 20 MB source images allowed before browser auto-optimization
 
 export const quickStudentVerificationSchema = z.object({
   enrollmentNumber: z
@@ -188,7 +189,8 @@ export function validateUploadFile(mimeType: string, sizeBytes: number): { valid
   if (sizeBytes <= 0 || sizeBytes > MAX_UPLOAD_BYTES) {
     return {
       valid: false,
-      error: 'File size must be greater than 0 bytes and no larger than 5 MB.',
+      error:
+        'File size must be greater than 0 bytes and no larger than 4 MB (compress PDFs or upload a JPG/PNG image).',
     };
   }
   return { valid: true };
@@ -207,7 +209,10 @@ export function validateCertificateUploadFile(
   if (sizeBytes <= 0 || sizeBytes > MAX_CERT_UPLOAD_BYTES) {
     return {
       valid: false,
-      error: 'Certificate file size must be between 1 byte and 5 MB.',
+      error:
+        mimeType === 'application/pdf'
+          ? 'PDF certificate exceeds the 4 MB upload limit. Please compress the PDF or upload a JPG/PNG image.'
+          : 'Certificate file size must be between 1 byte and 4 MB.',
     };
   }
   return { valid: true };

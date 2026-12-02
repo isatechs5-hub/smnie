@@ -33,13 +33,18 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const refreshAdmin = useCallback(async () => {
     try {
-      const res = await adminApiFetch<{ admin: AdminUser }>(
+      const res = await adminApiFetch<{ authenticated?: boolean; admin: AdminUser | null }>(
         '/api/admin/auth/me',
         {},
         { suppressExpiredRedirect: true }
       );
-      setAdmin(res.admin);
-      setSessionExpired(false);
+      if (res.admin) {
+        setAdmin(res.admin);
+        setSessionExpired(false);
+      } else {
+        clearAdminSessionToken();
+        setAdmin(null);
+      }
     } catch {
       clearAdminSessionToken();
       setAdmin(null);

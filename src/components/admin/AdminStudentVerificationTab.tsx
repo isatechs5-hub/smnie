@@ -17,7 +17,8 @@ import {
   X,
 } from 'lucide-react';
 import { adminApiDownload, adminApiFetch, adminFetchBlob } from '../../admin/adminApi';
-import { validateCertificateUploadFile } from '../../utils/validation';
+import { inferUploadMimeType, optimizeUploadFile } from '../../utils/imageCompress';
+import { formatFileSize, validateCertificateUploadFile } from '../../utils/validation';
 import { AdminCourse } from './AdminCoursesTab';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 import {
@@ -81,6 +82,8 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
   const [certFile, setCertFile] = useState<File | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [optimizingFile, setOptimizingFile] = useState(false);
+  const [optimizationNote, setOptimizationNote] = useState<string | null>(null);
 
   // Saved Certificate Preview Modal (fetched directly from Hostzens DB)
   const [previewCert, setPreviewCert] = useState<AdminCertificate | null>(null);
@@ -118,8 +121,9 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
     };
   }, [previewUrl]);
 
-  const handleSelectFile = (file: File | null) => {
+  const handleSelectFile = async (file: File | null) => {
     setFileError(null);
+    setOptimizationNote(null);
     if (localPreviewUrl) {
       URL.revokeObjectURL(localPreviewUrl);
       setLocalPreviewUrl(null);
@@ -129,15 +133,44 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
       return;
     }
 
-    const check = validateCertificateUploadFile(file.type, file.size);
+    const effectiveMime = inferUploadMimeType(file.name, file.type);
+    let finalFile = file;
+    let finalMime = effectiveMime;
+
+    if (effectiveMime.startsWith('image/')) {
+      setOptimizingFile(true);
+      try {
+        const optimized = await optimizeUploadFile(file);
+        finalFile = optimized.file;
+        finalMime = inferUploadMimeType(finalFile.name, finalFile.type);
+        if (optimized.compressed) {
+          setOptimizationNote(
+            `Auto-optimized from ${formatFileSize(optimized.originalBytes)} to ${formatFileSize(
+              optimized.finalBytes
+            )}`
+          );
+        }
+      } catch (err) {
+        setCertFile(null);
+        setFileError(
+          err instanceof Error ? err.message : 'Unable to optimize selected certificate image.'
+        );
+        setOptimizingFile(false);
+        return;
+      } finally {
+        setOptimizingFile(false);
+      }
+    }
+
+    const check = validateCertificateUploadFile(finalMime, finalFile.size);
     if (!check.valid) {
       setCertFile(null);
       setFileError(check.error || 'Unsupported certificate file.');
       return;
     }
 
-    setCertFile(file);
-    setLocalPreviewUrl(URL.createObjectURL(file));
+    setCertFile(finalFile);
+    setLocalPreviewUrl(URL.createObjectURL(finalFile));
   };
 
   const handleClearFile = () => {
@@ -437,7 +470,7 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
               Add Student &amp; Upload Official Certificate
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Upload PNG, JPG, WEBP, or PDF (up to 5 MB). Preview before uploading directly to
+              Upload PNG, JPG, WEBP (auto-optimized), or PDF (up to 4 MB). Preview before uploading directly to
               Hostzens Storage (`niem-media/certificates`).
             </p>
           </div>
@@ -770,15 +803,21 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
                   htmlFor="admin-verification-cert-file"
                   className="block font-semibold text-slate-700 mb-1.5"
                 >
-                  Choose Official Certificate File (PNG, JPG, WEBP, or PDF — max 5 MB)
+                  Choose Official Certificate File (PDF up to 4 MB · Images auto-optimized)
                 </label>
                 <input
                   id="admin-verification-cert-file"
                   type="file"
+                  disabled={optimizingFile || submitting}
                   accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-                  onChange={(e) => handleSelectFile(e.target.files?.[0] || null)}
+                  onChange={(e) => void handleSelectFile(e.target.files?.[0] || null)}
                   className="w-full px-3 py-2 border border-slate-300 rounded bg-white text-xs file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-[#0B2241] file:text-white hover:file:bg-[#133562]"
                 />
+                {optimizingFile && (
+                  <p className="mt-1.5 text-[11px] font-medium text-[#0B2241]">
+                    Optimizing high-resolution image for upload...
+                  </p>
+                )}
               </div>
 
               {fileError && (
@@ -823,7 +862,9 @@ export const AdminStudentVerificationTab: React.FC<Props> = ({
                       />
                     )}
                     <p className="text-[11px] text-emerald-700 font-medium text-center">
-                      Ready to upload to Hostzens Storage (niem-media)
+                      {optimizationNote
+                        ? `${optimizationNote} — Ready to upload to Hostzens Storage (niem-media)`
+                        : 'Ready to upload to Hostzens Storage (niem-media)'}
                     </p>
                   </div>
                 ) : (

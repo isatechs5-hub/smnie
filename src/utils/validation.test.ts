@@ -20,6 +20,7 @@ import {
   formatFileSize,
   parsePositiveIntId,
 } from './validation';
+import { computeScaledDimensions, inferUploadMimeType } from './imageCompress';
 
 test('admissionApplicationSchema rejects missing required fields and accepts valid data', () => {
   const invalid = admissionApplicationSchema.safeParse({
@@ -112,13 +113,27 @@ test('validateUploadFile rejects executables and oversized files, allows valid P
   assert.equal(validateUploadFile('application/pdf', 10 * 1024 * 1024).valid, false);
 });
 
-test('validateCertificateUploadFile enforces 5 MB Hostzens Storage limit and image/PDF types', () => {
+test('validateCertificateUploadFile enforces 4 MB Hostzens Storage limit and image/PDF types', () => {
   assert.equal(validateCertificateUploadFile('image/png', 512 * 1024).valid, true);
   assert.equal(validateCertificateUploadFile('image/webp', 2 * 1024 * 1024).valid, true);
-  assert.equal(validateCertificateUploadFile('application/pdf', 5 * 1024 * 1024).valid, true);
-  assert.equal(validateCertificateUploadFile('application/pdf', 5 * 1024 * 1024 + 1).valid, false);
+  assert.equal(validateCertificateUploadFile('application/pdf', 4 * 1024 * 1024).valid, true);
+  assert.equal(validateCertificateUploadFile('application/pdf', 4 * 1024 * 1024 + 1).valid, false);
   assert.equal(validateCertificateUploadFile('image/png', 0).valid, false);
   assert.equal(validateCertificateUploadFile('text/plain', 1024).valid, false);
+});
+
+test('computeScaledDimensions preserves aspect ratio without upscaling', () => {
+  assert.deepEqual(computeScaledDimensions(1200, 800, 2400), { width: 1200, height: 800 });
+  assert.deepEqual(computeScaledDimensions(4800, 3200, 2400), { width: 2400, height: 1600 });
+  assert.deepEqual(computeScaledDimensions(2000, 4000, 2000), { width: 1000, height: 2000 });
+});
+
+test('inferUploadMimeType normalizes provided MIME types and falls back to filename extension', () => {
+  assert.equal(inferUploadMimeType('cert.jpg', 'image/jpg'), 'image/jpeg');
+  assert.equal(inferUploadMimeType('cert.PDF', ''), 'application/pdf');
+  assert.equal(inferUploadMimeType('scan.webp', ''), 'image/webp');
+  assert.equal(inferUploadMimeType('certificate.png', ''), 'image/png');
+  assert.equal(inferUploadMimeType('unknown.exe', ''), '');
 });
 
 test('normalizeStudentLookupId strips whitespace and uppercases IDs', () => {

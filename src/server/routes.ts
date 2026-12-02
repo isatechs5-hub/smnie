@@ -54,6 +54,7 @@ import {
   requireAdmin,
   requireAuth,
   requireStudentOrAdmin,
+  resolveAdminUser,
   resolveAuthUser,
   setAdminSessionCookie,
   setSessionCookie,
@@ -135,7 +136,7 @@ const upload = multer({
     ) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF, JPG, PNG, and WEBP files up to 5 MB are allowed.'));
+      cb(new Error('Only PDF, JPG, PNG, and WEBP files up to 4 MB are allowed.'));
     }
   },
 });
@@ -179,7 +180,7 @@ const verificationLookupLimiter = rateLimit({
   },
 });
 
-const MAX_CERT_BYTES = MAX_CERT_UPLOAD_BYTES; // 5 MB ceiling for Hostzens Storage persisted certificates
+const MAX_CERT_BYTES = MAX_CERT_UPLOAD_BYTES; // 4 MB ceiling for Hostzens Storage persisted certificates (under Vercel 4.5 MB limit)
 const MAX_ADMIN_FAILED_ATTEMPTS = 5;
 const ADMIN_LOCKOUT_MS = 15 * 60 * 1000;
 
@@ -198,7 +199,7 @@ const certificateMemoryUpload = multer({
     ) {
       cb(null, true);
     } else {
-      cb(new Error('Certificate must be a PDF, JPG, PNG, or WEBP file up to 5 MB.'));
+      cb(new Error('Certificate must be a PDF, JPG, PNG, or WEBP file up to 4 MB.'));
     }
   },
 });
@@ -599,17 +600,26 @@ router.post('/admin/auth/login', adminAuthLimiter, async (req: Request, res: Res
   }
 });
 
-router.get('/admin/auth/me', requireAdmin, async (req: AuthRequest, res: Response) => {
-  const admin = req.adminUser!;
-  return res.json({
-    admin: {
-      id: admin.id,
-      email: admin.email,
-      fullName: admin.fullName,
-      roleTitle: admin.roleTitle,
-      roleCode: admin.roleCode,
-    },
-  });
+router.get('/admin/auth/me', async (req: AuthRequest, res: Response) => {
+  try {
+    const admin = await resolveAdminUser(req);
+    if (!admin) {
+      return res.json({ authenticated: false, admin: null });
+    }
+    return res.json({
+      authenticated: true,
+      admin: {
+        id: admin.id,
+        email: admin.email,
+        fullName: admin.fullName,
+        roleTitle: admin.roleTitle,
+        roleCode: admin.roleCode,
+      },
+    });
+  } catch (err) {
+    console.error('Admin session probe error:', err);
+    return res.json({ authenticated: false, admin: null });
+  }
 });
 
 router.post('/admin/auth/logout', async (req: Request, res: Response) => {
@@ -2583,7 +2593,7 @@ router.post(
 
       if (!req.file) {
         return res.status(400).json({
-          error: 'Please choose a certificate file (PDF, JPG, PNG, or WEBP up to 5 MB).',
+          error: 'Please choose a certificate file (PDF, JPG, PNG, or WEBP up to 4 MB).',
         });
       }
 
@@ -3270,7 +3280,7 @@ router.post(
 
       if (!req.file) {
         return res.status(400).json({
-          error: 'Please upload the student’s official certificate (PNG, JPG, WEBP, or PDF up to 5 MB).',
+          error: 'Please upload the student’s official certificate (PNG, JPG, WEBP, or PDF up to 4 MB).',
         });
       }
 
@@ -3453,7 +3463,7 @@ router.post(
 
       if (!req.file) {
         return res.status(400).json({
-          error: 'Please upload a certificate file (PDF, JPG, PNG, or WEBP up to 5 MB).',
+          error: 'Please upload a certificate file (PDF, JPG, PNG, or WEBP up to 4 MB).',
         });
       }
 

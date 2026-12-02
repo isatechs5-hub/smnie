@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { UploadProgressInfo } from '../../admin/adminApi';
+import { inferUploadMimeType, optimizeUploadFile } from '../../utils/imageCompress';
 import { formatFileSize, validateCertificateUploadFile } from '../../utils/validation';
 
 interface Props {
@@ -32,15 +33,6 @@ interface Props {
 
 const ACCEPTED_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']);
 
-function inferMimeFromFilename(filename: string): string {
-  const lower = filename.toLowerCase();
-  if (lower.endsWith('.pdf')) return 'application/pdf';
-  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
-  if (lower.endsWith('.png')) return 'image/png';
-  if (lower.endsWith('.webp')) return 'image/webp';
-  return '';
-}
-
 function hasAcceptedExtension(filename: string): boolean {
   const dotIdx = filename.lastIndexOf('.');
   if (dotIdx === -1) return false;
@@ -50,7 +42,7 @@ function hasAcceptedExtension(filename: string): boolean {
 export const CertificateFileUploader: React.FC<Props> = ({
   file,
   onFileChange,
-  label = 'Official Certificate File (PDF, JPG, PNG, WEBP — max 5 MB)',
+  label = 'Official Certificate File (PDF up to 4 MB · JPG, PNG, WEBP auto-optimized)',
   helperText,
   targetPathHint,
   required = false,
@@ -69,6 +61,8 @@ export const CertificateFileUploader: React.FC<Props> = ({
 
   const [dragActive, setDragActive] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [optimizing, setOptimizing] = useState(false);
+  const [optimizationNote, setOptimizationNote] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [imageDims, setImageDims] = useState<{ width: number; height: number } | null>(null);
 
@@ -76,10 +70,11 @@ export const CertificateFileUploader: React.FC<Props> = ({
     setImageDims(null);
     if (!file) {
       setPreviewUrl(null);
+      setOptimizationNote(null);
       return;
     }
 
-    const effectiveMime = file.type || inferMimeFromFilename(file.name);
+    const effectiveMime = inferUploadMimeType(file.name, file.type);
     if (effectiveMime.startsWith('image/')) {
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
@@ -97,15 +92,16 @@ export const CertificateFileUploader: React.FC<Props> = ({
     }
   };
 
-  const handlePickedFile = (picked: File | null) => {
+  const handlePickedFile = async (picked: File | null) => {
     setValidationError(null);
+    setOptimizationNote(null);
     if (!picked) {
       onFileChange(null);
       clearInput();
       return;
     }
 
-    const effectiveMime = picked.type || inferMimeFromFilename(picked.name);
+    const effectiveMime = inferUploadMimeType(picked.name, picked.type);
     if (!hasAcceptedExtension(picked.name) && !effectiveMime) {
       setValidationError(
         `"${picked.name}" is not supported. Please upload a PDF, JPG, PNG, or WEBP certificate.`
@@ -115,7 +111,36 @@ export const CertificateFileUploader: React.FC<Props> = ({
       return;
     }
 
-    const check = validateCertificateUploadFile(effectiveMime, picked.size);
+    let finalFile = picked;
+    let finalMime = effectiveMime;
+
+    if (effectiveMime.startsWith('image/')) {
+      setOptimizing(true);
+      try {
+        const optimized = await optimizeUploadFile(picked);
+        finalFile = optimized.file;
+        finalMime = inferUploadMimeType(finalFile.name, finalFile.type);
+        if (optimized.compressed) {
+          setOptimizationNote(
+            `Auto-optimized from ${formatFileSize(optimized.originalBytes)} to ${formatFileSize(
+              optimized.finalBytes
+            )} for fast upload`
+          );
+        }
+      } catch (err) {
+        setValidationError(
+          err instanceof Error ? err.message : 'Unable to optimize selected certificate image.'
+        );
+        onFileChange(null);
+        clearInput();
+        setOptimizing(false);
+        return;
+      } finally {
+        setOptimizing(false);
+      }
+    }
+
+    const check = validateCertificateUploadFile(finalMime, finalFile.size);
     if (!check.valid) {
       setValidationError(check.error || 'Unsupported certificate file.');
       onFileChange(null);
@@ -123,7 +148,7 @@ export const CertificateFileUploader: React.FC<Props> = ({
       return;
     }
 
-    onFileChange(picked);
+    onFileChange(finalFile);
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -141,18 +166,18 @@ export const CertificateFileUploader: React.FC<Props> = ({
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragActive(false);
-    if (disabled || uploading) return;
+    if (disabled || uploading || optimizing) return;
     const dropped = e.dataTransfer.files?.[0] || null;
-    handlePickedFile(dropped);
+    void handlePickedFile(dropped);
   };
 
   const triggerFileDialog = () => {
-    if (disabled || uploading) return;
+    if (disabled || uploading || optimizing) return;
     inputRef.current?.click();
   };
 
   const activeError = validationError || uploadError;
-  const effectiveMime = file ? file.type || inferMimeFromFilename(file.name) : '';
+  const effectiveMime = file ? inferUploadMimeType(file.name, file.type) : '';
   const isPdf = effectiveMime === 'application/pdf';
 
   return (
@@ -191,13 +216,20 @@ export const CertificateFileUploader: React.FC<Props> = ({
           ref={inputRef}
           id={fieldId}
           type="file"
-          disabled={disabled || uploading}
+          disabled={disabled || uploading || optimizing}
           accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-          onChange={(e) => handlePickedFile(e.target.files?.[0] || null)}
+          onChange={(e) => void handlePickedFile(e.target.files?.[0] || null)}
           className="sr-only"
         />
 
-        {!file ? (
+        {optimizing ? (
+          <div className="flex items-center gap-3 py-2 text-xs text-[#0B2241]" role="status">
+            <RefreshCw className="w-4 h-4 animate-spin text-[#8F6A24] shrink-0" aria-hidden="true" />
+            <span className="font-medium">
+              Optimizing high-resolution certificate image for upload...
+            </span>
+          </div>
+        ) : !file ? (
           <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-md bg-white border border-slate-200 flex items-center justify-center shrink-0">
@@ -211,13 +243,13 @@ export const CertificateFileUploader: React.FC<Props> = ({
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {helperText ||
-                    'Accepted formats: PDF, JPG, PNG, WEBP up to 5 MB. Stored directly in Hostzens Storage and linked on the student record.'}
+                    'Accepted formats: PDF (max 4 MB) or JPG, PNG, WEBP (high-resolution photos are auto-optimized). Stored in Hostzens Storage.'}
                 </p>
               </div>
             </div>
             <button
               type="button"
-              disabled={disabled || uploading}
+              disabled={disabled || uploading || optimizing}
               onClick={triggerFileDialog}
               className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B2241] hover:bg-[#133562] disabled:opacity-60 rounded shrink-0 transition-colors"
             >
@@ -270,6 +302,14 @@ export const CertificateFileUploader: React.FC<Props> = ({
                     </span>
                   )}
                 </div>
+                {optimizationNote && (
+                  <p
+                    data-testid="cert-optimization-note"
+                    className="mt-1 text-[11px] font-medium text-emerald-700"
+                  >
+                    {optimizationNote}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">

@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, FileUp, Search } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
 import { apiFetch } from '../lib/api';
+import { inferUploadMimeType, optimizeUploadFile } from '../utils/imageCompress';
 import { validateUploadFile } from '../utils/validation';
 
 interface CourseOption {
@@ -62,13 +63,30 @@ export const AdmissionsPage: React.FC = () => {
       .catch(() => {});
   }, []);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0] || null;
     if (!picked) {
       setFile(null);
       return;
     }
-    const check = validateUploadFile(picked.type, picked.size);
+    const effectiveMime = inferUploadMimeType(picked.name, picked.type);
+    let finalFile = picked;
+    let finalMime = effectiveMime;
+
+    if (effectiveMime.startsWith('image/')) {
+      try {
+        const optimized = await optimizeUploadFile(picked);
+        finalFile = optimized.file;
+        finalMime = inferUploadMimeType(finalFile.name, finalFile.type);
+      } catch (err) {
+        setFormError(err instanceof Error ? err.message : 'Unable to optimize selected image.');
+        setFile(null);
+        e.target.value = '';
+        return;
+      }
+    }
+
+    const check = validateUploadFile(finalMime, finalFile.size);
     if (!check.valid) {
       setFormError(check.error || 'Unsupported file.');
       setFile(null);
@@ -76,7 +94,7 @@ export const AdmissionsPage: React.FC = () => {
       return;
     }
     setFormError(null);
-    setFile(picked);
+    setFile(finalFile);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -211,7 +229,7 @@ export const AdmissionsPage: React.FC = () => {
                 {
                   num: '02.',
                   title: 'Online Application & Document Submission',
-                  desc: 'Submit your personal, academic, and contact details via the online application form below. You may optionally upload supporting certificates (PDF, JPG, PNG, WEBP up to 5 MB).',
+                  desc: 'Submit your personal, academic, and contact details via the online application form below. You may optionally upload supporting certificates (PDF up to 4 MB; JPG, PNG, WEBP images are auto-optimized).',
                 },
                 {
                   num: '03.',
@@ -486,7 +504,7 @@ export const AdmissionsPage: React.FC = () => {
                     htmlFor="app-doc"
                     className="block text-xs font-semibold text-slate-700 mb-1.5"
                   >
-                    Supporting Document Upload (Optional — PDF, JPG, PNG, WEBP · Max 5 MB)
+                    Supporting Document Upload (Optional — PDF max 4 MB · Images auto-optimized)
                   </label>
                   <label
                     htmlFor="app-doc"

@@ -62,7 +62,7 @@ export const StudentCertificateUploadModal: React.FC<Props> = ({
     setError(null);
 
     if (!file) {
-      setError('Please select a certificate file (PDF, JPG, PNG, or WEBP up to 5 MB).');
+      setError('Please select a certificate file (PDF up to 4 MB, or JPG, PNG, WEBP image).');
       return;
     }
     if (title.trim().length < 3) {
