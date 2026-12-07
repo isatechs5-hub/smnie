@@ -47,7 +47,7 @@ export const MANAGEMENT_MEDIA = {
   industryLeaders: '/assets/campus/indian_seminar_training_1796632526206.jpg',
   placementReadiness: '/assets/campus/indian_study_room_1796632524275.jpg',
   interviewPrep: '/assets/campus/indian_classroom_lecture_1796632523057.jpg',
-  careerFair: '/assets/campus/indian_college_campus_1796632520969.jpg',
+  careerFair: '/assets/campus/indian_campus_banner_1796634350004.jpg',
 } as const;
 
 export const MANAGEMENT_PROGRAM_META = {

@@ -25,7 +25,7 @@ test('NIEM_INSTITUTIONAL_GALLERY contains zero IGNOU photos or references', () =
 
 test('all newly generated INDIAN_CAMPUS_MEDIA assets exist on disk', () => {
   const paths = Object.values(INDIAN_CAMPUS_MEDIA);
-  assert.equal(paths.length, 5);
+  assert.equal(paths.length, 6);
   for (const webPath of paths) {
     const absPath = path.resolve(process.cwd(), 'public', webPath.replace(/^\/+/, ''));
     assert.equal(fs.existsSync(absPath), true, `Missing Indian campus asset on disk: ${absPath}`);

@@ -127,14 +127,14 @@ export const HomePage: React.FC = () => {
             >
               <div className="relative rounded-md overflow-hidden border border-white/15 bg-white">
                 <AcademicImage
-                  src={NIEM_MEDIA.campusHero}
-                  alt="SMNIE campus building"
+                  src={INDIAN_CAMPUS_MEDIA.heroBuildingBanner}
+                  alt="National Institute of Engineering & Management campus building with building banner"
                   priority
-                  className="w-full aspect-[3/1] object-cover object-[35%_center]"
+                  className="w-full aspect-[16/9] object-cover object-center"
                 />
                 <div className="bg-[#081A33] px-4 py-2.5 border-t border-white/10 flex items-center justify-between gap-3">
                   <p className="text-xs text-slate-200 font-medium">
-                    SMNIE · Nehru Place, New Delhi · Mysore &amp; Bangalore
+                    National Institute of Engineering &amp; Management · New Delhi · Mysore &amp; Bangalore
                   </p>
                   <span className="text-[11px] font-mono text-[#CFA756] shrink-0">Est. 1994</span>
                 </div>

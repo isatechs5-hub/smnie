@@ -12,7 +12,8 @@ export const NIEM_MEDIA = {
 } as const;
 
 export const INDIAN_CAMPUS_MEDIA = {
-  collegeCampus: '/assets/campus/indian_college_campus_1796632520969.jpg',
+  heroBuildingBanner: '/assets/campus/hero_building_banner_1796634347757.jpg',
+  collegeCampus: '/assets/campus/indian_campus_banner_1796634350004.jpg',
   classroom: '/assets/campus/indian_classroom_lecture_1796632523057.jpg',
   studyRoom: '/assets/campus/indian_study_room_1796632524275.jpg',
   technicalTraining: '/assets/campus/indian_technical_training_1796632525141.jpg',
