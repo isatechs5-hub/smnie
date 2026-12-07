@@ -113,12 +113,12 @@ export const PgSpecializationPage: React.FC = () => {
               <div className="relative flex-1 min-h-[260px] lg:min-h-[360px] rounded overflow-hidden border border-white/15 bg-[#0B2241]">
                 <AcademicImage
                   src={PG_MEDIA.cpmHero}
-                  alt="Postgraduate Construction Project Management studio reviewing infrastructure models and blueprints"
+                  alt="Indian technical instructor guiding engineering and project management students during practical workbench training"
                   className="w-full h-full object-cover"
                   priority
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061529]/90 via-[#061529]/55 to-transparent px-5 py-4 flex items-center justify-between gap-4 text-xs text-slate-200">
-                  <span>Construction Project Management Studio · SMNIE</span>
+                  <span>Applied Technical &amp; Project Training Lab · SMNIE</span>
                   <span className="font-mono text-[#CFA756] whitespace-nowrap">2-Year PG Degree</span>
                 </div>
               </div>

@@ -8,7 +8,7 @@ import { HomeStudentVerification } from '../components/HomeStudentVerification';
 import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
-import { NIEM_MEDIA } from '../lib/media';
+import { INDIAN_CAMPUS_MEDIA, NIEM_MEDIA } from '../lib/media';
 import { formatVerificationStatusLabel } from '../utils/validation';
 
 interface CourseSummary {
@@ -140,26 +140,26 @@ export const HomePage: React.FC = () => {
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div className="relative aspect-[3/2] rounded-md overflow-hidden border border-white/15 bg-[#0B2241]">
+                <div className="relative aspect-[4/3] rounded-md overflow-hidden border border-white/15 bg-[#0B2241]">
                   <AcademicImage
-                    src={NIEM_MEDIA.classroomPrimary}
-                    alt="SMNIE classroom learning environment"
+                    src={INDIAN_CAMPUS_MEDIA.classroom}
+                    alt="Indian college professor teaching an engineering diagram on a chalkboard to Indian students seated at classroom benches"
                     priority
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061529]/85 via-[#061529]/35 to-transparent px-3 py-2">
-                    <p className="text-[11px] text-slate-100 font-medium">Academic Classrooms</p>
+                    <p className="text-[11px] text-slate-100 font-medium">Student Classroom</p>
                   </div>
                 </div>
-                <div className="relative aspect-[3/2] rounded-md overflow-hidden border border-white/15 bg-[#0B2241]">
+                <div className="relative aspect-[4/3] rounded-md overflow-hidden border border-white/15 bg-[#0B2241]">
                   <AcademicImage
-                    src={NIEM_MEDIA.lectureHall}
-                    alt="SMNIE lecture hall with projector and seating"
+                    src={INDIAN_CAMPUS_MEDIA.seminarTraining}
+                    alt="Indian faculty trainer presenting management concepts on a projector screen to Indian students in a compact college seminar room"
                     priority
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061529]/85 via-[#061529]/35 to-transparent px-3 py-2">
-                    <p className="text-[11px] text-slate-100 font-medium">Lecture &amp; Seminar Halls</p>
+                    <p className="text-[11px] text-slate-100 font-medium">Training &amp; Seminar Room</p>
                   </div>
                 </div>
               </div>
@@ -241,27 +241,49 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <figure className="space-y-2">
-              <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200 bg-slate-50">
+          <div className="lg:col-span-6 grid grid-cols-2 gap-3.5">
+            <figure className="space-y-1.5">
+              <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200 bg-slate-50">
                 <AcademicImage
-                  src={NIEM_MEDIA.classroomPrimary}
-                  alt="Structured classroom with desks and instructional boards at SMNIE"
+                  src={INDIAN_CAMPUS_MEDIA.collegeCampus}
+                  alt="Small-size Indian engineering and management college campus building with covered corridors and courtyard"
                 />
               </div>
-              <figcaption className="text-xs text-slate-500 font-serif italic">
-                Applied Engineering &amp; Technical Classroom
+              <figcaption className="text-xs text-slate-600 font-serif">
+                College Campus Block
               </figcaption>
             </figure>
-            <figure className="space-y-2">
-              <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200 bg-slate-50">
+            <figure className="space-y-1.5">
+              <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200 bg-slate-50">
                 <AcademicImage
-                  src={NIEM_MEDIA.lectureHall}
-                  alt="Modern lecture hall and management seminar room with projection system"
+                  src={INDIAN_CAMPUS_MEDIA.classroom}
+                  alt="Indian college professor teaching an engineering diagram on a chalkboard to Indian students"
                 />
               </div>
-              <figcaption className="text-xs text-slate-500 font-serif italic">
-                Management Lecture Hall &amp; Seminar Room
+              <figcaption className="text-xs text-slate-600 font-serif">
+                Classroom Level · Faculty Instruction
+              </figcaption>
+            </figure>
+            <figure className="space-y-1.5">
+              <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200 bg-slate-50">
+                <AcademicImage
+                  src={INDIAN_CAMPUS_MEDIA.studyRoom}
+                  alt="Indian college students studying together with textbooks and notebooks in a college study room"
+                />
+              </div>
+              <figcaption className="text-xs text-slate-600 font-serif">
+                Studying Level · Library &amp; Study Room
+              </figcaption>
+            </figure>
+            <figure className="space-y-1.5">
+              <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200 bg-slate-50">
+                <AcademicImage
+                  src={INDIAN_CAMPUS_MEDIA.technicalTraining}
+                  alt="Indian technical instructor guiding Indian college students at an engineering workbench"
+                />
+              </div>
+              <figcaption className="text-xs text-slate-600 font-serif">
+                Training Level · Technical Workshop Lab
               </figcaption>
             </figure>
           </div>

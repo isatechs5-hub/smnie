@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock, GraduationCap, Search, X } from 'lucide-react';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
@@ -88,6 +89,13 @@ export const CoursesPage: React.FC = () => {
         breadcrumb="Courses Offered"
         title="Academic Courses & Professional Programmes"
         subtitle="Discover structured programmes across Engineering, Management, Diploma, Undergraduate, Postgraduate, Certificate, Professional Training, and Occupational Safety streams."
+      />
+
+      <CampusGalleryStrip
+        compact
+        kicker="Indian-Standard Learning Spaces"
+        heading="College Campus, Classroom, Studying & Training Facilities"
+        itemIds={['college-campus', 'student-classroom', 'study-room', 'technical-training']}
       />
 
       <section className="py-12 bg-white">

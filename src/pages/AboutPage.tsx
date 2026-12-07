@@ -5,7 +5,7 @@ import { AcademicImage } from '../components/AcademicImage';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
-import { NIEM_MEDIA } from '../lib/media';
+import { INDIAN_CAMPUS_MEDIA, NIEM_MEDIA } from '../lib/media';
 
 export const AboutPage: React.FC = () => {
   const { siteSettings } = useAuth();
@@ -54,9 +54,9 @@ export const AboutPage: React.FC = () => {
           <div className="lg:col-span-5 space-y-4">
             <div className="rounded overflow-hidden border border-slate-200 bg-white">
               <AcademicImage
-                src={NIEM_MEDIA.campusHero}
-                alt="SMNIE campus building"
-                className="w-full aspect-[3/1] object-cover object-[35%_center]"
+                src={INDIAN_CAMPUS_MEDIA.collegeCampus}
+                alt="Small-size Indian engineering and management college campus building with covered corridors and courtyard"
+                className="w-full aspect-[4/3] object-cover"
               />
             </div>
             <dl className="border border-slate-200 rounded-md divide-y divide-slate-200 text-sm bg-[#F8F9FB]">
@@ -128,11 +128,29 @@ export const AboutPage: React.FC = () => {
               are supported through structured curricula, study-centre coordination, and documented
               examination policies.
             </p>
-            <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200">
-              <AcademicImage
-                src={NIEM_MEDIA.lectureHall}
-                alt="SMNIE academic lecture hall and management seminar environment"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <figure className="space-y-1.5">
+                <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200">
+                  <AcademicImage
+                    src={INDIAN_CAMPUS_MEDIA.classroom}
+                    alt="Indian college professor teaching an engineering diagram on a chalkboard to Indian students"
+                  />
+                </div>
+                <figcaption className="text-xs text-slate-600 font-serif">
+                  Classroom Level · Interactive Lecture
+                </figcaption>
+              </figure>
+              <figure className="space-y-1.5">
+                <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200">
+                  <AcademicImage
+                    src={INDIAN_CAMPUS_MEDIA.technicalTraining}
+                    alt="Indian technical instructor guiding Indian college students at an engineering workbench"
+                  />
+                </div>
+                <figcaption className="text-xs text-slate-600 font-serif">
+                  Training Level · Practical Workshop
+                </figcaption>
+              </figure>
             </div>
           </div>
 

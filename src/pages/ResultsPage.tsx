@@ -9,6 +9,7 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import {
   CertificatePreviewModal,
   PublicCertificateSummary,
@@ -670,6 +671,13 @@ export const ResultsPage: React.FC = () => {
           )}
         </div>
       </section>
+
+      <CampusGalleryStrip
+        compact
+        kicker="Academic Learning Environment"
+        heading="College Campus, Classrooms & Studying Facilities"
+        itemIds={['college-campus', 'student-classroom', 'study-room', 'technical-training']}
+      />
 
       <CertificatePreviewModal
         certificate={activeCertificate}

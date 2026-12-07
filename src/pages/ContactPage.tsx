@@ -1,5 +1,6 @@
 import React from 'react';
 import { Globe, Mail, MapPin, Phone } from 'lucide-react';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { OfficeLocatorMap } from '../components/OfficeLocatorMap';
 import { PageHeader } from '../components/PageHeader';
@@ -137,6 +138,14 @@ export const ContactPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <CampusGalleryStrip
+        compact
+        background="white"
+        kicker="Indian-Standard Campus & Classrooms"
+        heading="Visit Our Classrooms, Study Rooms & Training Facilities"
+        itemIds={['college-campus', 'student-classroom', 'study-room', 'technical-training']}
+      />
 
       {/* Google Maps & Contact Form */}
       <section className="py-16 bg-[#F8F9FB]">

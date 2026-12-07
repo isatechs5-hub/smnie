@@ -12,6 +12,7 @@ import {
   LogOut,
   User,
 } from 'lucide-react';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import {
   CertificatePreviewModal,
   PublicCertificateSummary,
@@ -520,6 +521,14 @@ export const StudentPortalPage: React.FC = () => {
           )}
         </div>
       </section>
+
+      <CampusGalleryStrip
+        compact
+        background="white"
+        kicker="Student Learning & Training Spaces"
+        heading="Classrooms, Library Study Rooms & Practical Training Labs"
+        itemIds={['student-classroom', 'study-room', 'technical-training']}
+      />
 
       <CertificatePreviewModal
         certificate={activeCertificate}

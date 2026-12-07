@@ -42,12 +42,12 @@ export interface CurriculumModule {
 }
 
 export const MANAGEMENT_MEDIA = {
-  heroHall: '/assets/management/mgmt_hero_hall_1796629791414.jpg',
-  handsOnTraining: '/assets/management/mgmt_hands_on_training_1796629792523.jpg',
-  industryLeaders: '/assets/management/mgmt_industry_leaders_1796629793377.jpg',
-  placementReadiness: '/assets/management/mgmt_placement_readiness_1796629793804.jpg',
-  interviewPrep: '/assets/management/mgmt_interview_prep_1796629794153.jpg',
-  careerFair: '/assets/management/mgmt_career_fair_1796629795602.jpg',
+  heroHall: '/assets/campus/indian_seminar_training_1796632526206.jpg',
+  handsOnTraining: '/assets/campus/indian_technical_training_1796632525141.jpg',
+  industryLeaders: '/assets/campus/indian_seminar_training_1796632526206.jpg',
+  placementReadiness: '/assets/campus/indian_study_room_1796632524275.jpg',
+  interviewPrep: '/assets/campus/indian_classroom_lecture_1796632523057.jpg',
+  careerFair: '/assets/campus/indian_college_campus_1796632520969.jpg',
 } as const;
 
 export const MANAGEMENT_PROGRAM_META = {

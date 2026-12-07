@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, BookOpen, Building2, Home, RefreshCw } from 'lucide-react';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
@@ -16,6 +17,13 @@ export const ExaminationsPage: React.FC = () => {
         breadcrumb="Examination Procedure"
         title="Examination Procedure & Evaluation Guidelines"
         subtitle="Clear information regarding examination modes referenced in SMNIE institutional documentation, subject to official confirmation for each academic session."
+      />
+
+      <CampusGalleryStrip
+        compact
+        kicker="Classroom & Study Readiness"
+        heading="Indian-Standard Classrooms, Study Rooms & Assessment Preparation"
+        itemIds={['student-classroom', 'study-room', 'seminar-training']}
       />
 
       <section className="py-14 bg-white border-b border-slate-200">

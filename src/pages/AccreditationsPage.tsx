@@ -58,10 +58,13 @@ export const AccreditationsPage: React.FC = () => {
 
       <section className="py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          {/* Institutional & University Reference Photographs */}
-          <div className="mb-10">
-            <h2 className="font-serif text-xl font-semibold text-[#0B2241] mb-4">
-              Institutional &amp; Academic Reference Gallery
+          {/* College Campus, Classroom & Practical Training Gallery */}
+          <div className="mb-10" data-testid="accreditations-campus-gallery">
+            <p className="text-xs font-semibold tracking-wider text-[#8F6A24] uppercase mb-1">
+              Indian-Standard Learning Infrastructure
+            </p>
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#0B2241] mb-4">
+              College Campus, Classroom &amp; Training Gallery
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {NIEM_INSTITUTIONAL_GALLERY.map((item) => (
@@ -69,18 +72,23 @@ export const AccreditationsPage: React.FC = () => {
                   key={item.src}
                   className="bg-[#F8F9FB] border border-slate-200 rounded-md overflow-hidden"
                 >
-                  <div className="aspect-[3/2] overflow-hidden bg-slate-100">
+                  <div className="aspect-[4/3] overflow-hidden bg-slate-100">
                     <AcademicImage
                       src={item.src}
                       alt={item.alt}
+                      caption={item.title}
+                      priority
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <figcaption className="p-3">
-                    <div className="font-serif text-xs font-semibold text-[#0B2241]">
+                    <div className="text-[11px] font-medium text-[#8F6A24]">
+                      {item.levelLabel}
+                    </div>
+                    <div className="font-serif text-xs font-semibold text-[#0B2241] mt-0.5">
                       {item.title}
                     </div>
-                    <p className="text-[11px] text-slate-600 mt-0.5">{item.caption}</p>
+                    <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{item.caption}</p>
                   </figcaption>
                 </figure>
               ))}

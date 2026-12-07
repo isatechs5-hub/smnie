@@ -11,32 +11,84 @@ export const NIEM_MEDIA = {
   ignouEntranceWall: '/assets/aistudio/placr_e8f20e1d.jpg',
 } as const;
 
-export const NIEM_INSTITUTIONAL_GALLERY = [
+export const INDIAN_CAMPUS_MEDIA = {
+  collegeCampus: '/assets/campus/indian_college_campus_1796632520969.jpg',
+  classroom: '/assets/campus/indian_classroom_lecture_1796632523057.jpg',
+  studyRoom: '/assets/campus/indian_study_room_1796632524275.jpg',
+  technicalTraining: '/assets/campus/indian_technical_training_1796632525141.jpg',
+  seminarTraining: '/assets/campus/indian_seminar_training_1796632526206.jpg',
+} as const;
+
+export type CampusMediaId =
+  | 'college-campus'
+  | 'student-classroom'
+  | 'study-room'
+  | 'technical-training'
+  | 'seminar-training';
+
+export interface CampusGalleryItem {
+  id: CampusMediaId;
+  src: string;
+  levelLabel: string;
+  title: string;
+  caption: string;
+  alt: string;
+}
+
+export const CAMPUS_LEARNING_GALLERY: readonly CampusGalleryItem[] = [
   {
-    src: NIEM_MEDIA.ignouHeritage,
-    title: 'IGNOU — The People’s University',
-    caption: 'Academic heritage and open university learning reference',
-    alt: 'Indira Gandhi National Open University heritage building with IGNOU emblem',
+    id: 'college-campus',
+    src: INDIAN_CAMPUS_MEDIA.collegeCampus,
+    levelLabel: 'College Campus',
+    title: 'SMNIE College Campus Block',
+    caption: 'Modest Indian-standard two-storey academic block with verandah corridors and courtyard.',
+    alt: 'Small-size Indian engineering and management college campus building with covered corridors and courtyard',
   },
   {
-    src: NIEM_MEDIA.ignouGate,
-    title: 'IGNOU Main Campus Entrance',
-    caption: 'Indira Gandhi National Open University entrance gateway',
-    alt: 'Indira Gandhi National Open University main campus entrance gate',
+    id: 'student-classroom',
+    src: INDIAN_CAMPUS_MEDIA.classroom,
+    levelLabel: 'Classroom Level',
+    title: 'Faculty-Led Student Classroom',
+    caption: 'Interactive chalkboard lecture room with student benches for focused engineering and management batches.',
+    alt: 'Indian college professor teaching an engineering diagram on a chalkboard to Indian students seated at classroom benches',
   },
   {
-    src: NIEM_MEDIA.ignouRegional,
-    title: 'IGNOU Regional Centre',
-    caption: 'Regional academic centre and learner support complex',
-    alt: 'Indira Gandhi National Open University regional centre signboard and building',
+    id: 'study-room',
+    src: INDIAN_CAMPUS_MEDIA.studyRoom,
+    levelLabel: 'Studying Level',
+    title: 'Academic Library & Study Room',
+    caption: 'Quiet textbook, reference library, and collaborative table study environment for exam preparation.',
+    alt: 'Indian college students studying together with textbooks, notebooks, calculators, and laptops in a modest college library room',
   },
   {
-    src: NIEM_MEDIA.ignouEntranceWall,
-    title: 'University Campus Premise',
-    caption: 'Indira Gandhi National Open University campus entrance wall',
-    alt: 'Indira Gandhi National Open University stone campus entrance wall',
+    id: 'technical-training',
+    src: INDIAN_CAMPUS_MEDIA.technicalTraining,
+    levelLabel: 'Training Level',
+    title: 'Practical & Technical Training Lab',
+    caption: 'Instructor-supervised workbench sessions for hands-on electrical, mechanical, and safety training.',
+    alt: 'Indian technical instructor guiding Indian college students during practical electrical and engineering workbench training',
+  },
+  {
+    id: 'seminar-training',
+    src: INDIAN_CAMPUS_MEDIA.seminarTraining,
+    levelLabel: 'Training Level',
+    title: 'Seminar & Management Training Room',
+    caption: 'Compact projector-equipped classroom for management workshops, placement briefings, and skill seminars.',
+    alt: 'Indian faculty trainer presenting management concepts on a projector screen to Indian students in a compact college seminar room',
   },
 ] as const;
+
+export const NIEM_INSTITUTIONAL_GALLERY = CAMPUS_LEARNING_GALLERY.slice(0, 4);
+
+export function selectCampusGallery(ids?: CampusMediaId[]): CampusGalleryItem[] {
+  if (!ids || ids.length === 0) {
+    return [...CAMPUS_LEARNING_GALLERY.slice(0, 4)];
+  }
+  const byId = new Map(CAMPUS_LEARNING_GALLERY.map((item) => [item.id, item]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((item): item is CampusGalleryItem => Boolean(item));
+}
 
 export const NIEM_CONTACT = {
   website: 'www.smnie.in',

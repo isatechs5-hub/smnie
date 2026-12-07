@@ -5,7 +5,7 @@ import { AcademicImage } from '../components/AcademicImage';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
-import { NIEM_MEDIA } from '../lib/media';
+import { INDIAN_CAMPUS_MEDIA } from '../lib/media';
 
 const SAFETY_MODULES = [
   {
@@ -96,13 +96,29 @@ export const OutreachPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200">
-                <AcademicImage
-                  src={NIEM_MEDIA.lectureHall}
-                  alt="SMNIE lecture hall and online safety training presentation room"
-                />
-              </div>
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <figure className="space-y-1.5">
+                <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200">
+                  <AcademicImage
+                    src={INDIAN_CAMPUS_MEDIA.technicalTraining}
+                    alt="Indian instructor guiding engineering students wearing safety glasses during practical workbench training"
+                  />
+                </div>
+                <figcaption className="text-xs text-slate-600 font-serif">
+                  Training Level · Practical Safety Workshop
+                </figcaption>
+              </figure>
+              <figure className="space-y-1.5">
+                <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200">
+                  <AcademicImage
+                    src={INDIAN_CAMPUS_MEDIA.seminarTraining}
+                    alt="Indian faculty trainer conducting safety and operations briefing in a compact college seminar room"
+                  />
+                </div>
+                <figcaption className="text-xs text-slate-600 font-serif">
+                  Training Level · Safety Orientation Classroom
+                </figcaption>
+              </figure>
             </div>
           </div>
 

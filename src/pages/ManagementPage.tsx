@@ -10,15 +10,16 @@ import {
   Search,
 } from 'lucide-react';
 import { AcademicImage } from '../components/AcademicImage';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import { EnquiryForm } from '../components/EnquiryForm';
 import { SeoHead } from '../components/SeoHead';
+import { INDIAN_CAMPUS_MEDIA } from '../lib/media';
 import {
   BBA_PROGRAM_HIGHLIGHTS,
   CAREER_SUPPORT_PILLARS,
   LEADERSHIP_DIMENSIONS,
   LEARNING_FORMAT_METRICS,
   MANAGEMENT_CURRICULUM_MODULES,
-  MANAGEMENT_MEDIA,
   MANAGEMENT_PROGRAM_META,
   type LeadershipDimension,
   filterManagementModules,
@@ -123,8 +124,8 @@ export const ManagementPage: React.FC = () => {
             <div className="lg:col-span-6 flex flex-col">
               <div className="relative flex-1 min-h-[260px] lg:min-h-[360px] rounded overflow-hidden border border-white/15 bg-[#0B2241]">
                 <AcademicImage
-                  src={MANAGEMENT_MEDIA.heroHall}
-                  alt="National Institute of Engineering & Management executive seminar auditorium"
+                  src={INDIAN_CAMPUS_MEDIA.seminarTraining}
+                  alt="Indian faculty trainer presenting management concepts on a projector screen to Indian students in a compact college seminar room"
                   className="w-full h-full object-cover"
                   priority
                 />
@@ -156,6 +157,13 @@ export const ManagementPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <CampusGalleryStrip
+        compact
+        kicker="Indian-Standard Campus, Classroom & Training"
+        heading="College Campus, Student Classrooms, Study Rooms & Training Facilities"
+        itemIds={['college-campus', 'student-classroom', 'study-room', 'seminar-training']}
+      />
 
       {/* 2. Career Readiness & Applied Industry Immersion (5 Bespoke Visual Pillars) */}
       <section className="py-16 lg:py-20 bg-white border-b border-slate-200">

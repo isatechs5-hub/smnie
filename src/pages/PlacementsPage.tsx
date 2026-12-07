@@ -4,7 +4,7 @@ import { ArrowRight, Briefcase, Compass, MessageSquare, Users, Wrench } from 'lu
 import { AcademicImage } from '../components/AcademicImage';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
-import { NIEM_MEDIA } from '../lib/media';
+import { INDIAN_CAMPUS_MEDIA } from '../lib/media';
 
 export const PlacementsPage: React.FC = () => {
   const pillars = [
@@ -84,13 +84,29 @@ export const PlacementsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="aspect-[3/2] rounded overflow-hidden border border-slate-200">
-              <AcademicImage
-                src={NIEM_MEDIA.classroomPrimary}
-                alt="SMNIE classroom and professional training environment"
-              />
-            </div>
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <figure className="space-y-1.5">
+              <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200">
+                <AcademicImage
+                  src={INDIAN_CAMPUS_MEDIA.seminarTraining}
+                  alt="Indian faculty trainer presenting career and management training to Indian college students"
+                />
+              </div>
+              <figcaption className="text-xs text-slate-600 font-serif">
+                Training Level · Career &amp; Interview Briefing
+              </figcaption>
+            </figure>
+            <figure className="space-y-1.5">
+              <div className="aspect-[4/3] rounded overflow-hidden border border-slate-200">
+                <AcademicImage
+                  src={INDIAN_CAMPUS_MEDIA.technicalTraining}
+                  alt="Indian instructor guiding college students during practical technical training"
+                />
+              </div>
+              <figcaption className="text-xs text-slate-600 font-serif">
+                Training Level · Applied Skill Readiness
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

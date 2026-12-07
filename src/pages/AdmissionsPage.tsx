@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, FileUp, Search } from 'lucide-react';
+import { CampusGalleryStrip } from '../components/CampusGalleryStrip';
 import { PageHeader } from '../components/PageHeader';
 import { SeoHead } from '../components/SeoHead';
 import { apiFetch } from '../lib/api';
@@ -204,6 +205,13 @@ export const AdmissionsPage: React.FC = () => {
         breadcrumb="Admissions"
         title="Admission Process & Online Application"
         subtitle="Review admission guidelines, prepare required documents, submit your online application, and track your review status in real time."
+      />
+
+      <CampusGalleryStrip
+        compact
+        kicker="Campus & Classroom Preview"
+        heading="Explore Our Indian-Standard Campus, Classrooms & Training Labs"
+        itemIds={['college-campus', 'student-classroom', 'study-room', 'technical-training']}
       />
 
       {/* Admission Overview & Stages */}

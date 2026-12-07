@@ -44,10 +44,10 @@ export interface ManagementPathwayDetail {
 }
 
 export const PG_MEDIA = {
-  cpmHero: '/assets/pg/pg_cpm_hero_1796630500240.jpg',
-  studentClassroom: '/assets/pg/pg_student_classroom_1796630500769.jpg',
-  trainingHall: '/assets/pg/pg_training_hall_1796630502557.jpg',
-  appliedTraining: '/assets/pg/pg_applied_training_1796630502268.jpg',
+  cpmHero: '/assets/campus/indian_technical_training_1796632525141.jpg',
+  studentClassroom: '/assets/campus/indian_classroom_lecture_1796632523057.jpg',
+  trainingHall: '/assets/campus/indian_seminar_training_1796632526206.jpg',
+  appliedTraining: '/assets/campus/indian_study_room_1796632524275.jpg',
 } as const;
 
 export const CPM_FLAGSHIP = {
@@ -82,33 +82,33 @@ export const CPM_FLAGSHIP = {
 export const CAMPUS_TRAINING_FACILITIES: FacilityHighlight[] = [
   {
     id: 'student-classroom',
-    label: '01 · Academic Classrooms',
-    title: 'Interactive Student Classrooms',
+    label: '01 · Classroom Level',
+    title: 'Indian-Standard Student Classrooms',
     description:
-      'Tiered modern classrooms designed for case discussions, collaborative problem-solving, and structured faculty-led lectures across undergraduate and postgraduate cohorts.',
+      'Modest, well-ventilated Indian college classrooms equipped for chalkboard problem-solving, structured faculty lectures, and collaborative cohort discussions.',
     image: PG_MEDIA.studentClassroom,
-    imageAlt: 'University students attending a live management and engineering lecture in a bright tiered classroom',
-    caption: 'Structured classroom instruction and collaborative student cohorts',
+    imageAlt: 'Indian college professor teaching an engineering diagram on a chalkboard to Indian students seated at classroom benches',
+    caption: 'Structured classroom instruction for engineering and management cohorts',
   },
   {
     id: 'training-hall',
-    label: '02 · Institutional Training Hall',
-    title: 'Executive Training & Seminar Hall',
+    label: '02 · Training Level',
+    title: 'Seminar & Management Training Room',
     description:
-      'Dedicated auditorium-scale training hall hosting industry practitioner workshops, leadership summits, placement orientation drives, and national symposiums.',
+      'Compact projector-equipped college training room hosting management workshops, case presentations, placement briefings, and interactive faculty seminars.',
     image: PG_MEDIA.trainingHall,
-    imageAlt: 'Modern oak and navy corporate training hall with speaker at podium and attentive trainees',
-    caption: 'Workshops, industry briefings, and institutional seminar sessions',
+    imageAlt: 'Indian faculty trainer presenting management concepts on a projector screen to Indian students in a compact college seminar room',
+    caption: 'Workshops, management briefings, and practical training seminars',
   },
   {
     id: 'applied-training-studio',
-    label: '03 · Applied Simulation Lab',
-    title: 'Management & Operations Training Studio',
+    label: '03 · Studying Level',
+    title: 'Academic Library & Group Study Room',
     description:
-      'Hands-on small-group studio space where postgraduate learners run supply chain models, financial case reviews, and construction schedule simulations with faculty mentors.',
+      'Dedicated Indian college study room where postgraduate and undergraduate learners work through textbooks, project calculations, and exam preparation together.',
     image: PG_MEDIA.appliedTraining,
-    imageAlt: 'Postgraduate management trainees reviewing financial and supply chain analytics with a faculty mentor',
-    caption: 'Mentored case labs, analytics simulations, and project reviews',
+    imageAlt: 'Indian college students studying together with textbooks, notebooks, calculators, and laptops in a modest college library room',
+    caption: 'Quiet textbook study tables, project reviews, and peer preparation',
   },
 ];
 
