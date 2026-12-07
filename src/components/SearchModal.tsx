@@ -111,6 +111,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ open, onClose }) => {
               <div className="grid sm:grid-cols-2 gap-2">
                 {[
                   { label: 'Explore Academic Courses', to: '/courses' },
+                  { label: 'Management & BBA Digital Marketing', to: '/management' },
+                  { label: 'PG Specialization (MBA CPM & Tracks)', to: '/pg-specialization' },
                   { label: 'Online Admission Application', to: '/admissions' },
                   { label: 'Results & Student Verification', to: '/results' },
                   { label: 'Accreditations & Recognition', to: '/accreditations' },

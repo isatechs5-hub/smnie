@@ -8,12 +8,14 @@ import { SearchModal } from './SearchModal';
 const PRIMARY_NAV = [
   { label: 'About', to: '/about' },
   { label: 'Courses', to: '/courses' },
+  { label: 'Management', to: '/management' },
   { label: 'Admissions', to: '/admissions' },
   { label: 'Examinations', to: '/examinations' },
   { label: 'Contact', to: '/contact' },
 ];
 
 const ACADEMICS_SUBNAV = [
+  { label: 'PG Specialization (MBA / CPM)', to: '/pg-specialization' },
   { label: 'Accreditations & Recognition', to: '/accreditations' },
   { label: 'Placement Assistance', to: '/placements' },
   { label: 'International Outreach (OSHA)', to: '/international-outreach' },
@@ -54,6 +56,9 @@ export const Layout: React.FC = () => {
             </a>
           </div>
           <div className="flex items-center gap-5 whitespace-nowrap">
+            <Link to="/pg-specialization" className="hover:text-white transition-colors">
+              PG Specialization
+            </Link>
             <Link to="/accreditations" className="hover:text-white transition-colors">
               Accreditations
             </Link>
@@ -107,7 +112,7 @@ export const Layout: React.FC = () => {
           {/* Zone 2: Clean Single-Line Navigation Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-medium text-slate-700"
           >
             {PRIMARY_NAV.map((item) => (
               <NavLink
@@ -225,6 +230,28 @@ export const Layout: React.FC = () => {
         )}
       </header>
 
+      {/* Institutional Nameplate Strip — displayed below the navbar on every website page */}
+      <div
+        role="region"
+        aria-label="Institution name"
+        data-testid="institutional-name-banner"
+        className="bg-[#F7F4EE] border-b border-[#B68B3A]/35"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-center gap-4">
+          <span
+            aria-hidden="true"
+            className="hidden sm:block h-px w-10 md:w-16 bg-[#B68B3A]/60 shrink-0"
+          />
+          <p className="font-serif text-base sm:text-lg lg:text-[1.3rem] font-semibold tracking-wide text-[#0B2241] text-center leading-snug">
+            National Institute of Engineering
+          </p>
+          <span
+            aria-hidden="true"
+            className="hidden sm:block h-px w-10 md:w-16 bg-[#B68B3A]/60 shrink-0"
+          />
+        </div>
+      </div>
+
       <main className="flex-1">
         <Outlet />
       </main>
@@ -272,6 +299,16 @@ export const Layout: React.FC = () => {
                 <li>
                   <Link to="/courses" className="hover:text-white transition-colors">
                     Courses Offered
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/management" className="hover:text-white transition-colors">
+                    Management &amp; BBA Programmes
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/pg-specialization" className="hover:text-white transition-colors">
+                    PG Specialization (MBA / CPM)
                   </Link>
                 </li>
                 <li>

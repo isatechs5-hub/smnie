@@ -806,6 +806,8 @@ router.get('/search', async (req: Request, res: Response) => {
 
     const staticPages = [
       { title: 'About SMNIE (Est. 1994)', path: '/about', keywords: 'smnie about history mission vision 1994 director philosophy' },
+      { title: 'Management — BBA Digital Marketing & Leadership', path: '/management', keywords: 'management bba bachelor business administration digital marketing curriculum leadership cxo boardroom online degree career support' },
+      { title: 'PG Specialization — MBA Construction Project Management & Tracks', path: '/pg-specialization', keywords: 'pg specialization mba cpm construction project management supply chain finance hrm bba after 12th relationship manager hr manager salary classroom training hall' },
       { title: 'Accreditations & Recognition', path: '/accreditations', keywords: 'iste ignou aims ukas anab accreditation recognition registration' },
       { title: 'Admission Process & Online Application', path: '/admissions', keywords: 'admission apply eligibility documents enrolment track status' },
       { title: 'Examination Procedure', path: '/examinations', keywords: 'exam examination home open-book study centre re-examination' },

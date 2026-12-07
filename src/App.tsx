@@ -16,6 +16,12 @@ const AccreditationsPage = lazy(() =>
 const CoursesPage = lazy(() =>
   import('./pages/CoursesPage').then((m) => ({ default: m.CoursesPage }))
 );
+const ManagementPage = lazy(() =>
+  import('./pages/ManagementPage').then((m) => ({ default: m.ManagementPage }))
+);
+const PgSpecializationPage = lazy(() =>
+  import('./pages/PgSpecializationPage').then((m) => ({ default: m.PgSpecializationPage }))
+);
 const AdmissionsPage = lazy(() =>
   import('./pages/AdmissionsPage').then((m) => ({ default: m.AdmissionsPage }))
 );
@@ -77,6 +83,8 @@ const PublicWebsiteRoutes: React.FC = () => (
         <Route path="/about" element={<AboutPage />} />
         <Route path="/accreditations" element={<AccreditationsPage />} />
         <Route path="/courses" element={<CoursesPage />} />
+        <Route path="/management" element={<ManagementPage />} />
+        <Route path="/pg-specialization" element={<PgSpecializationPage />} />
         <Route path="/admissions" element={<AdmissionsPage />} />
         <Route path="/examinations" element={<ExaminationsPage />} />
         <Route path="/placements" element={<PlacementsPage />} />
